@@ -12,6 +12,7 @@
 \usepackage{cite}
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
+\newcommand{\vect}[1]{\ensuremath{\mathbf{#1}}}
 
 \begin{document}
 
@@ -50,6 +51,48 @@ Esta investigación busca implementar un sistema en tiempo real implementado en 
 \section{Estado del arte}
 Lorem ipsum
 \section{Metodología}
+
+\subsection{Estimación de ángulo de cabeceo}
+
+Mientras que en el estado del arte se aprecia un enfoque en estimar la pose completa de la cabeza, en esta investigación se consideró relevante estimar únicamente la rotación de \textit{cabeceo}. 
+
+\begin{equation}
+\mathrm{E}_{\mathrm{mid}} = \frac{\mathrm{P}_{36} + \mathrm{P}_{45}}{2}
+\end{equation}
+\begin{equation}
+\vect{d}_e = \mathrm{P}_{45} - \mathrm{P}_{36}
+\label{eq:e_mid_d_e}
+\end{equation}
+
+% esto se pudiera resumir en obtener su unit vec
+Calculamos el vector unitario de $\vect{d}_e$:
+
+\begin{equation}
+\hat{\mathbf{d}}_e = \frac{\vect{d}_e}{\|\vect{d}_e\|}
+\label{eq:d_e_unit}
+\end{equation}
+
+Y luego se rota $90^\circ$ para obtener un vector unitario perpendicular $\hat{\mathbf{d}}_e^\perp$ colineal al segmento nariz-mentón ($\mathrm{P}_{8} - \mathrm{P}_{33}$). Para medir qué tanto avanzan los segmentos ojo-nariz ($\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}$) y nariz-mentón a lo largo de la dirección vertical del rostro, se calcula la proyección escalar de dichos vectores con respecto a $\hat{\mathbf{d}}_e^\perp$ y se suma:
+
+% Aqui se necesita ver como reintroducir los nombres de las variables. Pero eso pa despues
+\begin{equation}
+d_{\mathrm{top}} = (\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:d_top}
+\end{equation}
+\begin{equation}
+d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{P}_{33}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:d_bottom}    
+\end{equation}
+\begin{equation}
+H_{\mathrm{face}} = d_{\mathrm{top}} + d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:h_face}    
+\end{equation}
+
+Considerando
+
+dado que con Dlib se estiman las características con las cuales computar $d_{top}$ y $d_{bottom}$ (la distancia vertical entre la nariz y el mentón), aun si no conocemos $\phi$, podemos calcular $\rho$:
+
+\begin{equation}
+\rho = \frac{d_{\mathrm{top}}}{H_{\mathrm{face}}} = \frac{d_{\mathrm{top}}}{d_{\mathrm{top}} + d_{\mathrm{bottom}}}
+\label{eq:rho}
+\end{equation}
 
 \section{Resultados}
 
