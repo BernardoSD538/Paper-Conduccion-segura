@@ -10,8 +10,10 @@
 \usepackage{verbatim}
 \usepackage{graphicx}
 \usepackage{cite}
+\usepackage{booktabs}
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
+\newcommand{\vect}[1]{\ensuremath{\mathbf{#1}}}
 
 \begin{document}
 
@@ -76,10 +78,79 @@ El {\it{threading}} es una práctica en la programación de algoritmos en tiempo
 El uso del lenguaje de programación C++ trae beneficios en velocidad debido a sus capacidades de compilación, a diferencia del lenguaje mas comunmente utilizado en la literatura, Python. \cite{ref14} prueba que en el procesamiento de datos, C++ se mantiene más eficiente que Python, por lo que la transferencia a este lenguaje trae beneficios grandes al tratarse de algoritmos en tiempo real. 
 \section{Metodología}
 
+\subsection{Estimación de ángulo de cabeceo}
+
+Mientras que en el estado del arte se aprecia un enfoque en estimar la pose completa de la cabeza, en esta investigación se consideró relevante estimar únicamente la rotación de \textit{cabeceo}. 
+
+\begin{equation}
+\mathrm{E}_{\mathrm{mid}} = \frac{\mathrm{P}_{36} + \mathrm{P}_{45}}{2}
+\end{equation}
+\begin{equation}
+\vect{d}_e = \mathrm{P}_{45} - \mathrm{P}_{36}
+\label{eq:e_mid_d_e}
+\end{equation}
+
+% esto se pudiera resumir en obtener su unit vec
+Calculamos el vector unitario de $\vect{d}_e$:
+
+\begin{equation}
+\hat{\mathbf{d}}_e = \frac{\vect{d}_e}{\|\vect{d}_e\|}
+\label{eq:d_e_unit}
+\end{equation}
+
+Y luego se rota $90^\circ$ para obtener un vector unitario perpendicular $\hat{\mathbf{d}}_e^\perp$ colineal al segmento nariz-mentón ($\mathrm{P}_{8} - \mathrm{P}_{33}$). Para medir qué tanto avanzan los segmentos ojo-nariz ($\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}$) y nariz-mentón a lo largo de la dirección vertical del rostro, se calcula la proyección escalar de dichos vectores con respecto a $\hat{\mathbf{d}}_e^\perp$ y se suma:
+
+% Aqui se necesita ver como reintroducir los nombres de las variables. Pero eso pa despues
+\begin{equation}
+d_{\mathrm{top}} = (\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:d_top}
+\end{equation}
+\begin{equation}
+d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{P}_{33}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:d_bottom}    
+\end{equation}
+\begin{equation}
+H_{\mathrm{face}} = d_{\mathrm{top}} + d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:h_face}    
+\end{equation}
+
+Considerando
+
+dado que con Dlib se estiman las características con las cuales computar $d_{top}$ y $d_{bottom}$ (la distancia vertical entre la nariz y el mentón), aun si no conocemos $\phi$, podemos calcular $\rho$:
+
+\begin{equation}
+\rho = \frac{d_{\mathrm{top}}}{H_{\mathrm{face}}} = \frac{d_{\mathrm{top}}}{d_{\mathrm{top}} + d_{\mathrm{bottom}}}
+\label{eq:rho}
+\end{equation}
+
 \section{Resultados}
+\subsection{Duración de parpadeo y PERCLOS}
+Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$) para nuestra investigación utilizando el detector de Dlib en el conjunto de datos del \textit{DMD} se obtuvieron los resultados que se muestran en la tabla \ref{tab:blinkDMD_relevant}.
+
+\begin{table}[!t]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{l c c c c c c c}
+        \toprule
+        & \textbf{GT} & \textbf{VP} & \textbf{FP} & \textbf{FN} & \textbf{F1} & \textbf{Prec.} & \textbf{Exh.} \\
+        \midrule
+        Detección de riesgo & 200 & 180 & 119 & 20 & 0.7214 & 0.6020 & 0.9000 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Detección de parpadeos relevantes en videos del conjunto de datos DMD usando Dlib.}
+    \label{tab:blinkDMD_relevant}
+\end{table}
+
+Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar como el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=2.5in]{prec_t_dlib.png}
+\caption{Cambios en la precisión y exhaustividad conforme cambia el umbral de parpadeos relevantes}
+\label{fig:evo_prec_dlib}
+\end{figure}
 
 \section{Discusión}
-
+Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit(DMD), se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
 
 \section*{Acknowledgments}
 This should be a simple paragraph before the References to thank those individuals and institutions who have supported your work on this article.
@@ -102,7 +173,7 @@ You must declare a $\backslash${\tt{section}} before using any $\backslash${\tt{
 %\section*{Proof of the Second Zonklar Equation}
 %Appendix two text goes here.}
 
-
+\newpage
 
 \section{References Section}
 You can use a bibliography generated by BibTeX as a .bbl file.
