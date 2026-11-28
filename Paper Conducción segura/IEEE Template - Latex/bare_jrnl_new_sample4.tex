@@ -10,6 +10,7 @@
 \usepackage{verbatim}
 \usepackage{graphicx}
 \usepackage{cite}
+\usepackage{booktabs}
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
 
@@ -55,8 +56,25 @@ The following online groups are helpful to beginning and experienced \LaTeX\ use
 \item{\url{https://tex.stackexchange.com/} }
 \end{list}
 
-\section{Other Resources}
-See \cite{ref1,ref2,ref3,ref4,ref5} for resources on formatting math into text and additional help in working with \LaTeX .
+\section{Resultados}
+\subsection{Duración de parpadeo y PERCLOS}
+Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$) para nuestra investigación utilizando el detector de Dlib en el conjunto de datos del \textit{DMD} se obtuvieron los resultados que se muestran en la figura \ref{tab:blinkDMD_relevant}
+
+\begin{table}[!t]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{l c c c c c c c}
+        \toprule
+        & \textbf{GT} & \textbf{VP} & \textbf{FP} & \textbf{FN} & \textbf{F1} & \textbf{Prec.} & \textbf{Exh.} \\
+        \midrule
+        Detección de riesgo & 200 & 180 & 119 & 20 & 0.7214 & 0.6020 & 0.9000 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Detección de parpadeos relevantes en videos del conjunto de datos DMD usando Dlib.}
+    \label{tab:blinkDMD_relevant}
+\end{table}
 
 \section{Text}
 For some of the remainer of this sample we will use dummy text to fill out paragraphs rather than use live text that may violate a copyright.
