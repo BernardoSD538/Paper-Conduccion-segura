@@ -47,11 +47,33 @@ Article submission, IEEE, IEEEtran, journal, \LaTeX, paper, template, typesettin
 
 Gracias al avance tecnológico, existe la posibilidad de monitorear a un conductor y determinar si presenta un estado de somnolencia o distracción a través de métodos de visión computacional e inteligencia artificial. 
 
-Esta investigación busca implementar un sistema en tiempo real implementado en una Raspberry Pi 5B que utilice visión computacional y modelos de inteligencia artificial para ser capaz de detectar tanto la somnolencia como la distracción del conductor, con el objetivo de reducir las muertes por accidentes viales al ofrecer una opción de monitoreo confiable y ligera, accesible para todo el publico. 
+Esta investigación busca implementar un sistema en tiempo real implementado en una Raspberry Pi 5B que utilice visión computacional y modelos de inteligencia artificial para ser capaz de detectar tanto la somnolencia como la distracción del conductor, con el objetivo de reducir las muertes por accidentes viales al ofrecer una opción de monitoreo confiable y ligera, accesible para todo el público. 
 
 \section{Estado del arte}
 Lorem ipsum
 \section{Metodología}
+\subsection{Cálculo de duración de parpadeo y PERCLOS}
+Dentro de esta investigación, para la detección de parpadeos y el cálculo de su duración y el PERCLOS se decidió utilizar el detector de 68 puntos de Dlib. Este detector captura 68 puntos distintos en el rostro de un usuario, otorgando información de su posición, para poder así utilizarlos en cualquier tipo de implementación. La forma en la que se ubican los puntos en el rostro de una persona se puede visualizar en la figura \ref{fig:68puntos}.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=2.5in]{prec_t_dlib.png}
+\caption{Representación visual del detector de 68 puntos de Dlib}
+\label{fig:68puntos}
+\end{figure}
+
+Para esta aplicación, el detector nos otorga 6 puntos clave que nos permiten calcular la apertura del ojo del usuario. A esta apertura del ojo se le suele llamar \textit{EAR}, y esta se puede calcular a partir de la ecuación \ref{eq:EAR}.
+
+\begin{equation}
+\mathrm{EAR} = \frac{|\mathrm{P}_2 - \mathrm{P}_6| + |\mathrm{P}_3 - \mathrm{P}_5|}{2|\mathrm{P}_1 - \mathrm{P}_4|}
+\label{eq:EAR}
+\end{equation}
+
+Al empezar el programa se realiza una fase de calibración, dentro de la cual se obtiene el \textit{EAR} de ojo abierto y cerrado a partir de su ecuación, y tras esto, una vez se aplica en la información del fotograma actual, esta nos permite realizar todos los procesos relacionados con la detección de parpadeos, el cálculo de su duración y el cálculo del PERCLOS. En el caso de estas dos medidas, se decidió que para determinar que el ojo se encuentra cerrado se utilizaría un umbral del 20\% de apertura del ojo, pues es lo suficientemente restrictivo como para que no se tome cualquier cierre de ojos como un parpadeo y es lo suficientemente permisivo para poder permitir ligeros cambios a la detección de apertura del ojo sin que se deje de detectar el cierre. Algo importante acerca del umbral decidido es que se aplicó en un umbral adaptativo, este utiliza un filtro de mediana seguido por uno de media móvil en las medidas de \textit{EAR} del usuario, y a partir de esos aplica el umbral mencionado, lo cual otorga un umbral capaz de cambiar para adaptarse en dado caso algún factor externo haga algún cambio al \textit{EAR} que se llega a calcular.
+
+Para determinar la duración de los parpadeos detectados se utiliza el umbral mencionado, y una vez el \textit{EAR} actual cruza este empieza un contador que termina únicamente cuando el ojo se vuelve a abrir y se sale del umbral, en nuestra implementación, cualquier párpado con duración que supere los 500 ms es considerado alarmante. Tras esto, para poder calcular el PERCLOS se utilizó una ventana móvil que pueda contener la información de todos los fotogramas de los últimos 30 segundos, y que a partir de esta obtiene un porcentaje del tiempo que permanecieron cerrados los ojos durante esa ventana, en nuestra investigación, si este porcentaje supera el 15\% se registra como episodio de somnolencia.
+
+Finalmente, al tener el programa listo, se realizaron diversas pruebas de su rendimiento utilizando el conjunto de datos del \textit{DMD}.
 
 \subsection{Estimación de ángulo de cabeceo}
 
@@ -99,7 +121,7 @@ dado que con Dlib se estiman las características con las cuales computar $d_{to
 \subsection{Duración de parpadeo y PERCLOS}
 Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$) para nuestra investigación utilizando el detector de Dlib en el conjunto de datos del \textit{DMD} se obtuvieron los resultados que se muestran en la tabla \ref{tab:blinkDMD_relevant}.
 
-\begin{table}[!t]
+\begin{table}[!h]
     \centering
     \scriptsize
     \setlength{\tabcolsep}{3pt}
@@ -117,7 +139,7 @@ Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$
 
 Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar como el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
 
-\begin{figure}[!t]
+\begin{figure}[!h]
 \centering
 \includegraphics[width=2.5in]{prec_t_dlib.png}
 \caption{Cambios en la precisión y exhaustividad conforme cambia el umbral de parpadeos relevantes}
