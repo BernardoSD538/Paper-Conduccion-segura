@@ -124,7 +124,7 @@ dado que con Dlib se estiman las características con las cuales computar $d_{to
 \subsection{Duración de parpadeo y PERCLOS}
 Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$) para nuestra investigación utilizando el detector de Dlib en el conjunto de datos del \textit{DMD} se obtuvieron los resultados que se muestran en la tabla \ref{tab:blinkDMD_relevant}.
 
-\begin{table}[!t]
+\begin{table}[!h]
     \centering
     \scriptsize
     \setlength{\tabcolsep}{3pt}
@@ -142,12 +142,32 @@ Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$
 
 Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar como el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
 
-\begin{figure}[!t]
+\begin{figure}[!h]
 \centering
 \includegraphics[width=2.5in]{prec_t_dlib.png}
 \caption{Cambios en la precisión y exhaustividad conforme cambia el umbral de parpadeos relevantes}
 \label{fig:evo_prec_dlib}
 \end{figure}
+
+\subsection{Detección de distracción}
+La Figura \ref{fig:res_arq} muestra los resultados de entrenamiento de distintas arquitecturas y tecnicas para la predicción de categorías {\it{looking\_road y not\_looking\_road}}. Se muestran valores de exactitud, exahustividad, AUC (Area Under the Curve) y valor F1. Los valores F1 tienen un rango de 0.856 a 0.996, mostrando la variabilidad de resultados entre técnicas. 
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=2.5in]{resultados_arquitecturas.png}
+\caption{Resultados de experimentación en entrenamiento de modelos de aprendizaje profundo}
+\label{fig:res_arq}
+\end{figure}
+
+Respecto al cambio de lenguaje a C++, la Figura \ref{fig:res_lat} muestra la comparativa entre el tiempo de inferencia en Python y C++ de la C-LSTM. 
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=2.5in]{comparativa latencias.png}
+\caption{Comparación entre latencias de C-LSTM en Python y C++}
+\label{fig:res_lat}
+\end{figure}
+
 
 \section{Discusión}
 Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit(DMD), se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
