@@ -45,10 +45,35 @@ Article submission, IEEE, IEEEtran, journal, \LaTeX, paper, template, typesettin
 
 Gracias al avance tecnológico, existe la posibilidad de monitorear a un conductor y determinar si presenta un estado de somnolencia o distracción a través de métodos de visión computacional e inteligencia artificial. 
 
+Existe literatura que prueba la posibilidad de esta tarea, utilizando distintas métricas del rostro, fisiológicas, o del vehículo para determinar si un conductor esta somnoliento o distraído. Los resultados de estas investigaciones son positivos, con algoritmos que pueden predecir con una exactitud de hasta 99\% \cite{ref2}. 
+
 Esta investigación busca implementar un sistema en tiempo real implementado en una Raspberry Pi 5B que utilice visión computacional y modelos de inteligencia artificial para ser capaz de detectar tanto la somnolencia como la distracción del conductor, con el objetivo de reducir las muertes por accidentes viales al ofrecer una opción de monitoreo confiable y ligera, accesible para todo el publico. 
 
 \section{Estado del arte}
-Lorem ipsum
+\subsection{Detección de somnolenica}
+La detección de somnolencia se divide en dos áreas principales, y estas se relacionan con la manera en la que se mide la somnolencia, siendo estas objetivas y subjetivas. 
+
+Las mediciones subjetivas se obtienen mediante métricas que el mismo sujeto de prueba llena, es decir, la persona misma establece que tan dormido se siente. Estas métricas incluyen la Karolinska Sleepiness Sclae (KSS), una de las escalas más comúnmente utilizada en el estado del arte. Para este tipo de medición, las redes neuronales suelen ser el método de clasificación más utilizado, gracias a que las escalas presentan facilidad para ser clasificadas \cite{ref3}.
+
+Por otro lado, las mediciones objetivas se obtiene a través de la observación de indicadores fisiológicos y de comportamiento, así como mediciones relacionadas al vehículo \cite{ref3}. En esta investigación se utilizan las métricas de comportamiento, así que se dará enfoque a estas.
+
+El PERCLOS (Percentage of Eye Closure) es la métrica más mencionada en el estado del arte. Esta mide el tiempo en el cual el ojo permanece al menos 80\% cerrado dentro de una ventana de tiempo específica, como un minuto o treinta segundos. Para la medición del PERCLOS suelen utilizarse algoritmos de procesamiento de imagen. Con librerias como Dlib y OpenCV, un programa puede detectar el rostro del conductor en una imagen y obetener métricas relacionadas al mismo, como lo son el EAR (Eye Aspect Ratio) y MAR (Mouth Aspect Ratio) usando un mapeo de 68 puntos del rostro que contiene la librería Dlib \cite{ref4}. Las conclusiones de \cite{ref5} llevan a conclusiones de que el PERCLOS es una métrica relevante al compararla con métricas fisiológicas, las más objetivas, por lo que el PERCLOS es una métrica del rostro confiable. 
+
+La duración de parpadeo es también una métrica muy utilizada en la literatura, gracias a que esta establecido en \cite{ref6} que un parpadeo donde el ojo permanece cerrado 500ms es un microsueño, por lo que es fácil establecer somnolencia con esta métrica. Además, esta se puede medir utilizando EAR, lo que facilita el uso conjunto de PERCLOS y duración de parpadeo.
+
+Exsiten métricas de comportamiento que se utilizan como secundarias, debido a que investigaciones revelan que no son tan confiables como el PERCLOS o la duración de parpadeo. El bostezo es una de estas, y puede ser detectado utilizando el anteriormente mencionado MAR. \cite{ref7} establece que es posible discernir cuales son los valores de MAR que indican bostezo, diferenciando con las ocasiones en las que el conductor habla o canta. \cite{8} determina que un bostezo dura, en promedio, de 4 a 6 segundos, lo cuál puede utilizarse como referencia para definición de detección de bostezo. 
+
+La pose de cabeza es otra de las métricas secundarias en la literatura. Esta métrica no esta tan cubierta como las anteriores, aunque existen propuestas que estiman coordenadas 3D de una imagen 2D para obtener la pose y determinar si el conductor esta cabeceando, comportamiento relacionado a la somnolencia \cite{ref9}.
+
+\subsection{Detección de distracción}
+El uso de redes neuronales convolucionales para clasificación y detección de distracción está bien documentado en el estado del arte. Existen ya múltiples conjuntos de datos diseñados para entrenar modelos que cumplan con esta tarea. AUC DDD, State-Farm y Driver Monitoring Dataset son algunas de las más mencionadas. En la literatura se consiguen tecnicas de inteligencia artifical que consiguen exactitudes con rangos de 95\% \cite{ref10} a 99.91\% \cite{ref11}.
+
+\cite{ref12} establece que una distracción de conductor se define cuando este no preste atención por más de 2 segundos, por lo que se puede utilizar esta métrica como base para definir la detección de distracción
+
+\subsection{Implementación en tiempo real}
+El {\it{threading}} es una práctica en la programación de algoritmos en tiempo real que divide tareas de un programa en grupos con el objetivo de ejecutar dichos grupos de manera simultánea \cite{ref13}. Esta herramienta ayuda mucho a crear algoritmos más rápidos y sin cuellos de botella, por lo que es relevante para esta investigación. 
+
+El uso del lenguaje de programación C++ trae beneficios en velocidad debido a sus capacidades de compilación, a diferencia del lenguaje mas comunmente utilizado en la literatura, Python. \cite{ref14} prueba que en el procesamiento de datos, C++ se mantiene más eficiente que Python, por lo que la transferencia a este lenguaje trae beneficios grandes al tratarse de algoritmos en tiempo real. 
 \section{Metodología}
 
 \section{Resultados}
@@ -96,7 +121,49 @@ You can use a bibliography generated by BibTeX as a .bbl file.
 \bibitem{ref1}
 {\it{OMS}}. Road traffic injures [Online]. Available: https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries
 
+\bibitem{ref2}
+E. M. Shaik, "A systematic review on detection and prediction of driver drowsiness", {\it{Transportation Research Interdisciplinary Perspectives}}, vol.21, pp.100846, 2023.
+
+\bibitem{ref3}
+O. F. Hassan, A. F. Ibrahim, M. A. Makhlouf, B. Hafiz y A. Gomma, "Intelligent driver monitoring systems: A survey of drowsiness detection technologies for road safety,"  {\it{Artificial Intelligence Review}}, vol. 59, no. 6, pp. 137, 2026.
+
+\bibitem{ref4}
+R. Minhas, N. Y. Peker, M. A. Hakkoz, S. Arbatli, Y. Celik, C. E. Erdem y P. Yuksel, "Association of Visual-Based Signals with Electroencephalography Patterns in Enhancing the Drowsiness Detection in Drivers with Obstructive Sleep Apnea," {\it{Sensors}}, vol. 24, no.8, pp. 2625, 2024.
+
+\bibitem{ref5}
+W. W. Wierwillle, L. A. Ellsworth, S. S. Wreggit, K. J. Fairbanks y C. L. Kirn,{\it{Research on vehicle-based driver status/performance monitoring: Development, validation, and refinement of algorithms for detection of driver drowsiness}}, 1994.
+
+\bibitem{ref6}
+R. Schleicher, N. Galley, S. Briest y L. Galley, "Blinks and saccades as indicators of fatigue in sleepiness warnings: Looking tired?," {\it{Ergonomics}}, vol. 51, no.7, pp.982-1010, 2008.
+
+\bibitem{ref7}
+W. Deng y R. Wu, "Real-time driver-drowsiness detection system using facial feautres," {\it{IEEE Access}}, vol. 7, pp.118727-118738, 2019.
+
+\bibitem{ref8}
+Y. Albadawi, A. Alredhaei y M. Takruri, "Real-time learning-based driver drowsiness detection using visual features," {\it{Journal of Imaging}}, vol. 9, no. 5, pp. 91, 2023.
+
+\bibitem{ref9}
+I. H. Choi y Y. G. Kim, "Head pose and gaze direction tracking for detecting a drowsy driver," {\it{International Conference On Big Data and Smart Computing}}, pp. 241-244, 2014. 
+
+\bibitem{ref10}
+M. S. Majdi, R. Sundaresh, J. T. Gill y J. J. Rodriguez, "Drive-net: Convolutional network for driver distraction detection," {\it{IEEE Southwest Symposium on Image Analysis and Interpretation}} 
+
+\bibitem{ref11}
+X. Tang, Y. Chen, Y. Ma, W. Yang, H. Zhou y J. Huang, "A lightweight model combining convolutional neural network and transformerfor driver distraction recognition," {\it{Engineering Applications of Artificial Intelligence}}, vol. 132, pp.107910, 2024.
+
+\bibitem{ref12}
+N. H. T. S. A., {\it{Visual-Manual NHTSA Driver Distraction Guidelines}}, U.S. 
+Department of Transportation, 2012.
+
+\bibitem{ref13}
+A. H. Al-sudani, B. M. Mahmmod, F. A. Sabir, S. H. Abdulhussain, M. Alsabah y W. N. Flayyih, "Multithreading-based algorithm for high-performance tchebichef polyomials with higher orders. {\it{Algorithms}}, vol. 17, no. 9, pp. 381, 2024.
+
+\bibitem{ref14}
+S. Bogucki y K. Burda, "Comparison of C++ and python performance based on selected algorithms," {\it{Journal of Computer Sciences Institute}}, vol. 40, pp. 201-205, 2026.
+
 \end{thebibliography}
+
+
 
 \end{document}
 
