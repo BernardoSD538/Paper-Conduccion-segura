@@ -1,8 +1,8 @@
 # Fdb version 4
-["pdflatex"] 1795889487.44431 "c:/Users/gpere/OneDrive/Documentos/GitHub/Paper-Conduccion-segura/Paper Conducción segura/IEEE Template - Latex/bare_jrnl_new_sample4.tex" "bare_jrnl_new_sample4.pdf" "bare_jrnl_new_sample4" 1795889488.19743 0
-  "bare_jrnl_new_sample4.aux" 1795889488 1264 b7baf7d2072b4f77a109fe4b11dce830 "pdflatex"
-  "bare_jrnl_new_sample4.tex" 1795889486 5436 85e623a910c7fb4a1dbb3145ee518164 ""
-  "c:/Users/gpere/OneDrive/Documentos/GitHub/Paper-Conduccion-segura/Paper Conducción segura/IEEE Template - Latex/bare_jrnl_new_sample4.tex" 1795889486 5436 85e623a910c7fb4a1dbb3145ee518164 ""
+["pdflatex"] 1795891003.98351 "c:/Users/gpere/OneDrive/Documentos/GitHub/Paper-Conduccion-segura/Paper Conducción segura/IEEE Template - Latex/bare_jrnl_new_sample4.tex" "bare_jrnl_new_sample4.pdf" "bare_jrnl_new_sample4" 1795891004.80839 0
+  "bare_jrnl_new_sample4.aux" 1795891004 1508 e37f8171781eb5b96019925e8476203a "pdflatex"
+  "bare_jrnl_new_sample4.tex" 1795891002 6884 9e3b1d6830471fddab61a4c1f594a797 ""
+  "c:/Users/gpere/OneDrive/Documentos/GitHub/Paper-Conduccion-segura/Paper Conducción segura/IEEE Template - Latex/bare_jrnl_new_sample4.tex" 1795891002 6884 9e3b1d6830471fddab61a4c1f594a797 ""
   "c:/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc" 1795406390 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "c:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1795406517 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "c:/texlive/2026/texmf-dist/fonts/tfm/adobe/courier/pcrr7t.tfm" 1795406300 960 379cc0019370a9e0208a0a3f949f847a ""
@@ -84,6 +84,7 @@
   "c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1795408027 5693474 4c1d9816284fc24525fa43784af7ce18 ""
   "c:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1795408074 3666026 6364bb7419918b1e5c803db62231eb86 ""
   "c:/texlive/2026/texmf.cnf" 1795408006 713 e69b156964470283e0530f5060668171 ""
+  "prec_t_dlib.png" 1795656198 92765 b845d93b5aa34cf67a924fd39cc95b1b ""
   (generated)
   "bare_jrnl_new_sample4.aux"
   "bare_jrnl_new_sample4.fls"

@@ -54,7 +54,7 @@ Lorem ipsum
 
 \section{Resultados}
 \subsection{Duración de parpadeo y PERCLOS}
-Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$) para nuestra investigación utilizando el detector de Dlib en el conjunto de datos del \textit{DMD} se obtuvieron los resultados que se muestran en la figura \ref{tab:blinkDMD_relevant}
+Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$) para nuestra investigación utilizando el detector de Dlib en el conjunto de datos del \textit{DMD} se obtuvieron los resultados que se muestran en la tabla \ref{tab:blinkDMD_relevant}.
 
 \begin{table}[!t]
     \centering
@@ -72,8 +72,17 @@ Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$
     \label{tab:blinkDMD_relevant}
 \end{table}
 
-\section{Discusión}
+Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar como el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=2.5in]{prec_t_dlib.png}
+\caption{Cambios en la precisión y exhaustividad conforme cambia el umbral de parpadeos relevantes}
+\label{fig:evo_prec_dlib}
+\end{figure}
+
+\section{Discusión}
+Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit(DMD), se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
 
 \section*{Acknowledgments}
 This should be a simple paragraph before the References to thank those individuals and institutions who have supported your work on this article.
