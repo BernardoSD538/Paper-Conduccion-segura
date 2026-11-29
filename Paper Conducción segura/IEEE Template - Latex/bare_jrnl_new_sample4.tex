@@ -103,7 +103,7 @@ Finalmente, al tener el programa listo, se realizaron diversas pruebas de su ren
 
 \subsection{Estimación de ángulo de cabeceo}
 
-Mientras que en el estado del arte se aprecia un enfoque en estimar la pose completa de la cabeza, en esta investigación se consideró relevante estimar únicamente la rotación de \textit{cabeceo}. 
+Mientras que en el estado del arte se aprecia un enfoque en estimar la pose completa de la cabeza, en esta investigación se consideró relevante estimar únicamente la rotación de \textit{cabeceo}. A partir de las características extraídas por Dlib se define:
 
 \begin{equation}
 \mathrm{E}_{\mathrm{mid}} = \frac{\mathrm{P}_{36} + \mathrm{P}_{45}}{2}
@@ -113,15 +113,7 @@ Mientras que en el estado del arte se aprecia un enfoque en estimar la pose comp
 \label{eq:e_mid_d_e}
 \end{equation}
 
-% esto se pudiera resumir en obtener su unit vec
-Calculamos el vector unitario de $\vect{d}_e$:
-
-\begin{equation}
-\hat{\mathbf{d}}_e = \frac{\vect{d}_e}{\|\vect{d}_e\|}
-\label{eq:d_e_unit}
-\end{equation}
-
-Y luego se rota $90^\circ$ para obtener un vector unitario perpendicular $\hat{\mathbf{d}}_e^\perp$ colineal al segmento nariz-mentón ($\mathrm{P}_{8} - \mathrm{P}_{33}$). Para medir qué tanto avanzan los segmentos ojo-nariz ($\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}$) y nariz-mentón a lo largo de la dirección vertical del rostro, se calcula la proyección escalar de dichos vectores con respecto a $\hat{\mathbf{d}}_e^\perp$ y se suma:
+Se computa el vector unitario de $\vect{d}_e$, y se rota $90^\circ$ para obtener un vector unitario perpendicular $\hat{\mathbf{d}}_e^\perp$ colineal al segmento nariz-mentón ($\mathrm{P}_{8} - \mathrm{P}_{33}$). Para medir qué tanto avanzan los segmentos ojo-nariz ($\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}$) y nariz-mentón a lo largo de la dirección vertical del rostro, se calcula la proyección escalar de dichos vectores con respecto a $\hat{\mathbf{d}}_e^\perp$ y se suma:
 
 % Aqui se necesita ver como reintroducir los nombres de las variables. Pero eso pa despues
 \begin{equation}
@@ -134,14 +126,22 @@ d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{P}_{33}) \cdot \hat{\mathbf{d}}_
 H_{\mathrm{face}} = d_{\mathrm{top}} + d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:h_face}    
 \end{equation}
 
-Considerando
-
-dado que con Dlib se estiman las características con las cuales computar $d_{top}$ y $d_{bottom}$ (la distancia vertical entre la nariz y el mentón), aun si no conocemos $\phi$, podemos calcular $\rho$:
+Con ello se computa la siguiente proporción para el fotograma actual:
 
 \begin{equation}
 \rho = \frac{d_{\mathrm{top}}}{H_{\mathrm{face}}} = \frac{d_{\mathrm{top}}}{d_{\mathrm{top}} + d_{\mathrm{bottom}}}
 \label{eq:rho}
 \end{equation}
+
+Y junto con el valor de $\rho_0$ obtenido durante la calibración se estima el ángulo de cabeceo $\mathrm{pitch}$:
+
+\begin{equation}
+\phi_{\mathrm{pitch}} = \arctan\!\left(\frac{\rho_0 - \rho}{K_{\mathrm{pitch}}}\right) \cdot \frac{180^\circ}{\pi}
+\label{eq:theta_deg}
+\end{equation}
+
+% REF AL APENDICE
+La constante $K_{\mathrm{pitch}}$, junto con el resto del planteamiento del modelo matemático utilizado para esta estimación, se encuentran en el Apéndice.
 
 
 \subsection{Detección de distracción}
@@ -253,16 +253,102 @@ Respecto a la versión final del algoritmo, se considera que funciona correctame
 \section*{Acknowledgments}
 This should be a simple paragraph before the References to thank those individuals and institutions who have supported your work on this article.
 
+{\appendix[Modelo matemático para estimación de ángulo de cabeceo]
 
+Consideremos el perfil de la cabeza de una persona viendo hacia una cámara de vídeo. Sean $c, e, n$ las ubicaciones de los puntos en 3D asociados a las siguientes características faciales: el mentón, el punto medio entre los ojos, y la punta de la nariz. Cuando el cabeceo $\phi = 0$, sea $Y_e$ y $Y_c$ la distancia vertical entre $e$ y $n$, y la distancia vertical entre $n$ y $c$, respectivamente, en centímetros (Figura \ref{fig:lateral_face_vert_dists}). Representemos ahora la cabeza trazando un eje de referencia justo debajo de $e$, y justo a la izquierda de $n$, cuyo eje horizontal marque la orientación donde el cabeceo $\phi = 0$; sea $Z_n$ la distancia entre el origen y $n$, en centímetros (Figura \ref{fig:nodding_axis1}).
 
-{\appendix[Proof of the Zonklar Equations]
-Use $\backslash${\tt{appendix}} if you have a single appendix:
-Do not use $\backslash${\tt{section}} anymore after $\backslash${\tt{appendix}}, only $\backslash${\tt{section*}}.
-If you have multiple appendixes use $\backslash${\tt{appendices}} then use $\backslash${\tt{section}} to start each appendix.
-You must declare a $\backslash${\tt{section}} before using any $\backslash${\tt{subsection}} or using $\backslash${\tt{label}} ($\backslash${\tt{appendices}} by itself
- starts a section numbered zero.)}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\linewidth]{lateral_face_vert_dists.jpg.png}
+    \caption{Vista lateral del rostro de referencia y distancias verticales $Y_e$ y $Y_c$. Anotaciones propias a partir de imagen extraída de \cite{ref15}}
+    \label{fig:lateral_face_vert_dists}
+\end{figure}
 
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\linewidth]{nodding_axis1.png}
+    \caption{Ejes de referencia del rostro en posición neutra ($\phi = 0$)}
+    \label{fig:nodding_axis1}
+\end{figure}
 
+Si la persona empieza a cabecear, $e$ y $n$ rotarán alrededor del origen (Figura \ref{fig:nodding_axis2}). Por trigonometría, la coordenada vertical de $e$ respecto al origen pasa a ser $Y_e\cos\phi$, mientras que la de $n$ pasa a ser $Z_n\sin\phi$. Es así que la distancia vertical entre $e$ y $n$ se vuelve $Y_e\cos\phi - Z_n\sin\phi$ (cabe destacar que, al cabecear hacia abajo, $\phi < 0$, por lo que $Z_n\sin\phi$ es negativo y la distancia vertical aumenta). Dado que $e$ y $c$ se encuentran aproximadamente sobre el mismo plano vertical, la distancia vertical total entre los ojos y el mentón capturada en la cámara se describe como $(Y_e + Y_c)\cos\phi$. Considerando un factor de escala $s$ en píxeles por centímetro (que varía según la cámara y según la distancia que tenga frente al rostro), las distancias verticales proyectadas en la imagen, $H_{\mathrm{face}}(\phi)$ y $d_{\mathrm{top}}(\phi)$, quedan expresadas como:
+
+\begin{align}
+H_{\mathrm{face}}(\phi) &= s\,(Y_e + Y_c)\cos\phi \label{eq:h_face_phi} \\
+d_{\mathrm{top}}(\phi) &= s\,(Y_e\cos\phi - Z_n\sin\phi) \label{eq:d_top_phi}
+\end{align}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\linewidth]{nodding_axis2.png}
+    \caption{Ejes de referencia del rostro rotados un ángulo de cabeceo $\phi$. En este caso es un cabeceo hacia abajo, por lo que el cabeceo $\phi<0$}
+    \label{fig:nodding_axis2}
+\end{figure}
+
+En estas expresiones, las distancias reales del rostro ($Y_e$, $Y_c$ y $Z_n$) y el factor de escala $s$ no se conocen, y además $d_{\mathrm{top}}(\phi)$ depende al mismo tiempo de $\cos\phi$ y $\sin\phi$. Sin embargo, si dividimos $d_{\mathrm{top}}(\phi)$ entre $H_{\mathrm{face}}(\phi)$ para definir una proporción $\rho(\phi)$, el factor de escala $s$ se \textit{cancela}, y dado que $\frac{\sin{\phi}}{\cos{\phi}} = \tan{\phi}$, $\rho(\phi)$ se puede expresar de la siguiente manera:
+
+\begin{equation}
+\rho(\phi) = \frac{Y_e}{Y_e + Y_c} - \frac{Z_n}{Y_e + Y_c}\tan\phi
+\label{eq:rho_phi}
+\end{equation}
+
+En este punto aparecen constantes cuyo valor solo podríamos conocer si se realizara un proceso de calibración realizada por un humano que tome mediciones pertinentes y ajuste constantes en el programa con respecto a ellas. Sin embargo, sí podemos hacer una estimación que nos ayude a llegar a una solución. Con base en las Figuras \ref{fig:lateral_face_vert_dists} y \ref{fig:nodding_axis1}, podemos notar que cuando $\phi=0$:
+
+\begin{equation}
+\rho_0 = \rho(0) = \frac{d_{\mathrm{top}}(0)}{H_{\mathrm{face}}(0)}
+= \frac{Y_e}{Y_e + Y_c}
+\label{eq:rho_0_phi_0}
+\end{equation}
+
+Esto implica que si podemos conocer la proporción $\rho_0$ de un conductor pudiéramos estimar el primer término del lado derecho de la ecuación \ref{eq:rho_phi}, y así eventualmente estimar el ángulo de cabeceo. Por ello, aprovecharemos la etapa de calibración de nuestro sistema, pidiéndole al conductor que mire directamente hacia enfrente, para que durante varios segundos continuamente se capture una imagen, se compute $\rho_0$, y al final se tome la mediana de esos valores como el valor de $\rho_0$ a usar para la detección de cabeceo. Además, dado que con Dlib se estiman las características con las cuales computar $d_{top}$ y $d_{bottom}$ (la distancia vertical entre la nariz y el mentón), aun si no conocemos $\phi$, podemos expresar $\rho$ en términos de distancias, como se expresó en la ecuación \ref{eq:rho}.
+
+Tras definir $\frac{Z_n}{Y_e + Y_c}$, el coeficiente del segundo término del lado derecho de la ecuación \ref{eq:rho_phi}, como $K_{\mathrm{pitch}}$, se deriva la siguiente ecuación:
+
+\begin{equation}
+\rho = \rho_0 - K_{\mathrm{pitch}}\tan\phi
+\label{eq:rho_simple}
+\end{equation}
+
+Y despejando para $\phi$ se obtiene la ecuación \ref{eq:theta_deg}. Dado que el factor $s$ se canceló, este enfoque funciona tanto si el usuario está relativamente cerca o lejos de la cámara. También no es afectado por movimientos de guiñada, porque los movimientos horizontales no afectan las mediciones verticales a menos que lleguen a tal grado que una cara no pueda ser detectada por Dlib. 
+
+En el caso ideal donde la cabeza permanece completamente derecha, bastaría con restar directamente las coordenadas verticales en la imagen para obtener $d_{\mathrm{top}}$ y $d_{\mathrm{bottom}}$. Sin embargo, al inclinar la cabeza de lado, la línea vertical del rostro deja de coincidir con el eje vertical de la cámara, lo que afecta la medición. Para evitar esto, en lugar de medir sobre el eje vertical de la imagen, se mide a lo largo de la propia línea central vertical del rostro, cómo se describió en la Metodología anteriormente.
+
+Para establecer un valor para $K_{\mathrm{pitch}}$, es necesario hablar de antropometría. Esta área se ocupa de tomar mediciones del cuerpo humano, de sus partes, y de las proporciones que se encuentran en él. Para diversos fines existen estudios que recopilan datos craneofaciales. Uno de los trabajos en cuestión es el de \cite{ref16}, quienes desarrollaron una base de datos antropométrica de la población estadounidense en el 2003. Entre las características que midieron se encuentran la \textit{nose protrusion} y la \textit{menton-sellion length}. 
+
+Esas mediciones son importantes para esta investigación, pues el algoritmo presentado se basa en medidas muy similares a las que se recopilaron en ese estudio. Ellos midieron la \textit{menton-sellion length} como se ve en la Figura \ref{fig:menton-sellion length}. En el modelo matemático propuesto no se considera esa longitud, sino la distancia vertical entre los ojos y el mentón (asumiendo que comparten prácticamente el mismo plano vertical), por lo que esas mediciones son ligeramente más grandes que la longitud de la cara $Y_e + Y_c$. Las alturas promedio del rostro, medidas desde el tope de la cabeza hasta el nivel exterior del ojo (\textit{ectoorbitale}) y hasta el \textit{sellion} en el estudio antropométrico de \cite{ref17}, fueron $11.82\text{ cm}$ frente a $11.20\text{ cm}$ en hombres, y $11.15\text{ cm}$ frente a $10.53\text{ cm}$ en mujeres. Al comparar estas medidas se obtiene que las mediciones desde el \textit{sellion} son aproximadamente $0.62\text{ cm}$ más grandes que la longitud $Y_e + Y_c$ que en este método se define.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\linewidth]{menton-sellion-length.png}
+    \caption{Medición de \textit{menton-sellion length} en \cite{ref16}.}
+    \label{fig:menton-sellion length}
+\end{figure}
+
+En el caso de la \textit{nose protrusion}, como se ve en la Figura \ref{fig:nose_protrusion}, se mide la distancia desde el punto pronasal hasta el subnasal. Dado que lo esperado es que el mentón se encuentre alineado verticalmente con el punto subnasal (\cite{ref18}), podemos decir que la medida de \textit{nose protrusion} corresponde a la definición de $Z_n$. Por tanto, podemos utilizar medidas promedio de \textit{nose protrusion} y \textit{menton-sellion length} para estimar un coeficiente $Z_{pitch}$ adecuado que represente a la relación promedio (en este caso, asociado a la población estadounidense de hace más de 20 años) entre \textit{nose protrusion} y la distancia entre ojos y mentón. 
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{nose_protrusion.png}
+    \caption{Medición de \textit{nose protrusion} en \cite{ref16}.}
+    \label{fig:nose_protrusion}
+\end{figure}
+
+En \cite{ref16} se encontraron valores medios de \textit{nose protrusion} de $2.11\text{ cm}$ en hombres y $1.98\text{ cm}$ en mujeres. Al restar el desfase de $0.62\text{ cm}$ a la \textit{menton-sellion length} se obtiene una altura efectiva $Y_e + Y_c$ de $11.65\text{ cm}$ en hombres y $10.72\text{ cm}$ en mujeres. Sustituyendo en el coeficiente del segundo término de la ecuación \ref{eq:rho_phi}:
+
+\begin{align*}
+K_{\mathrm{pitch},\,\mathrm{hombres}} &= \frac{2.11\text{ cm}}{12.27\text{ cm} - 0.62\text{ cm}} = \frac{2.11\text{ cm}}{11.65\text{ cm}} \approx 0.181  \\
+K_{\mathrm{pitch},\,\mathrm{mujeres}} &= \frac{1.98\text{ cm}}{11.34\text{ cm} - 0.62\text{ cm}} = \frac{1.98\text{ cm}}{10.72\text{ cm}} \approx 0.185 
+\end{align*}
+
+Se puede ver que los promedios no distan mucho uno del otro. En nuestro caso se utilizó una constante $K_{\mathrm{pitch}} = 0.18$ , suficiente para la precisión que se requiere en esta aplicación. 
+
+}
+
+%Use $\backslash${\tt{appendix}} if you have a single appendix:
+% Do not use $\backslash${\tt{section}} anymore after $\backslash${\tt{appendix}}, only $\backslash${\tt{section*}}.
+% If you have multiple appendixes use $\backslash${\tt{appendices}} then use $\backslash${\tt{section}} to start each appendix.
+% You must declare a $\backslash${\tt{section}} before using any $\backslash${\tt{subsection}} or using $\backslash${\tt{label}} ($\backslash${\tt{appendices}} by itself
+%  starts a section numbered zero.)
 
 %{\appendices
 %\section*{Proof of the First Zonklar Equation}
@@ -329,6 +415,18 @@ A. H. Al-sudani, B. M. Mahmmod, F. A. Sabir, S. H. Abdulhussain, M. Alsabah y W.
 
 \bibitem{ref14}
 S. Bogucki y K. Burda, "Comparison of C++ and python performance based on selected algorithms," {\it{Journal of Computer Sciences Institute}}, vol. 40, pp. 201-205, 2026.
+
+\bibitem{ref15}
+V. Oliinyk, "Vista Lateral De La Cara Vectores, Iconos, Gráficos y Fondos para Descargar Gratis", Vecteezy. https://es.vecteezy.com/vectores-gratis/vista-lateral-de-la-cara
+
+\bibitem{ref16}
+Z. Zhuang y B. Bradtmiller, "Head-and-Face Anthropometric Survey of U.S. Respirator Users", {\it{Journal Of Occupational And Environmental Hygiene}}, vol. 2, n.o 11, pp. 567-576, oct. 2005, doi: 10.1080/15459620500324727.
+
+\bibitem{ref17}
+C.C. Gordon, T. Churchill, C.E. Clauser, B. Bradtmiller, y J.T. Mcconville, "Anthropometric survey of US army personnel: methods and summary statistics 1988" {\it{Language}}, 1989.
+
+\bibitem{ref18}
+M. B. Alsina, M. R. Gugnali, V. P. Cazzola, y A. P. Marchioni, Importancia de la evaluación de la vertical subnasal en pacientes rehabilitados con prótesis completa en la asignatura Prótesis B. 2017. [En línea]. Disponible en: http://sedici.unlp.edu.ar/handle/10915/64043
 
 \end{thebibliography}
 
