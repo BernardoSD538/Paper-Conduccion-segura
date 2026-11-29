@@ -253,7 +253,7 @@ Al haber observado los resultados anteriores junto con la organización de la in
 
 \subsection{Detección de bostezo}
 
-La CNN entrenada se contempló evaluarla a nivel episodio de bostezo. Tras remover episodios muy cortos (de entre 1 a 12 imagenes de duración, lo cual a 30 FPS es de entre 33 a 396 ms) de bostezo de dicha evaluación, se aprecian los resultados tanto en el conjunto de datos de prueba como en el conjunto completo, en la Figura \ref{fig:yawn_metrics_bar_chart}. Se utilizó un umbral de decisión de 80\%, prediciendo episodios que duraran mínimo 1 segundo.
+La CNN entrenada se evaluó a nivel episodio de bostezo, tras remover episodios muy cortos (de entre 1 a 12 imagenes de duración, lo cual a 30 FPS es de entre 33 a 396 ms). Se aprecian los resultados tanto en el conjunto de datos de prueba como en el conjunto completo, en la Figura \ref{fig:yawn_metrics_bar_chart}. Se utilizó un umbral de decisión de 80\%, prediciendo episodios que duraran mínimo 1 segundo.
 
 \begin{figure}[h!]
     \centering
@@ -264,7 +264,7 @@ La CNN entrenada se contempló evaluarla a nivel episodio de bostezo. Tras remov
 
 \subsection{Estimación de ángulo de cabeceo}
 
-Para determinar si los resultados del algoritmo de cálculo de orientación de cabeza son óptimos, se compararon las métricas obtenidas en el análisis con el conjunto de datos \textit{Head Tracking} de la Universidad de Boston con las presentadas en la investigación de Choi y Kim y el estado del arte, que utilizan este mismo conjunto de datos para su análisis. La Figura \ref{fig:HeadPose} muestra esta comparativa.
+Se compararon las métricas obtenidas en el análisis con el conjunto de datos \textit{Head Tracking} de la Universidad de Boston con las presentadas en la investigación de Choi y Kim y en el estado del arte, que utilizan este mismo conjunto de datos para su análisis. La Figura \ref{fig:HeadPose} muestra esta comparativa.
 
 \begin{figure}[h!]
     \centering
