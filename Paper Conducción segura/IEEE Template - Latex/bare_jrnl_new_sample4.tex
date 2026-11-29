@@ -101,6 +101,53 @@ Para determinar la duración de los parpadeos detectados se utiliza el umbral me
 
 Finalmente, al tener el programa listo, se realizaron diversas pruebas de su rendimiento utilizando el conjunto de datos del \textit{DMD}.
 
+\subsection{Detección de bostezo}
+
+De acuerdo con estado del arte, la detección de bostezo puede seguir un procedimiento similar al del cálculo de la duración del parpadeo, con la única diferencia de utilizar el MAR en vez de EAR, evaluando que el MAR exceda el valor de 0.5 \cite{ref19}. El cálculo del MAR se aprecia en la ecuación \ref{eq:MAR_EQ}. En implementación en tiempo real implicaría además validar que se exceda ese valor durante, mínimo, un tiempo determinado. Estudios nos muestran que este tiempo puede variar \cite{ref20}.
+
+\begin{equation}
+\mathrm{MAR} = \frac{|\mathrm{P}_{50} - \mathrm{P}_{58}| + |\mathrm{P}_{51} - \mathrm{P}_{57}| + |\mathrm{P}_{52} - \mathrm{P}_{56}|}{3|\mathrm{P}_{48} - \mathrm{P}_{54}|}
+\label{eq:MAR_EQ}
+\end{equation}
+
+Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{ref21}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{ref22}. Con un LLM se consolidaron las anotaciones de YawDD+ para agiilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.
+
+Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión. Se identificó que la causa raíz era que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
+
+La red entrenada se compone por 4 bloques convolucionales secuenciales y 2 capas densamente conectadas. Cada bloque convolucional sigue la misma estructura base de cinco etapas: 1) Convolución 2D (Filtros de $3\times3$ con \textit{padding} tipo \textit{same} y sin sesgo), 2) Dropout, 3) Activación con \textit{Leaky ReLU}, 4) Batch Normalization, 5) Max Pooling con una ventana de $2\times2$.
+
+% bien se puede quitar esto! En dado caso, decidir si se quiere describir en prosa los dropouts variantes, y así
+\begin{table}[h!]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{llr}
+        \hline
+        \textbf{Bloques / Capas} & \textbf{Configuración} & \textbf{Parámetros} \\
+        \hline
+        Entrada & Imagen RGB $112 \times 112$ & 0 \\
+        \hline
+        Conv. 1 & 32 filtros, Drop. 40\% & 992 \\
+        Conv. 2 & 64 filtros, Drop. 40\% & 18,688 \\
+        Conv. 3 & 128 filtros, Drop. 20\% & 74,240 \\
+        Conv. 4 & 256 filtros, Drop. 10\% & 295,936 \\
+        \hline
+        Global Avg. Pool & - & 0 \\
+        Densa 1 & 128 neuronas, Drop. 50\% & 33,408 \\
+        Densa 2 & 64 neuronas, Drop. 50\% & 8,256 \\
+        Salida & - & 65 \\
+        \hline
+        \multicolumn{2}{r}{Parámetros entrenables:} & 430,369 \\
+        \hline
+        \multicolumn{2}{r}{\textbf{Cantidad total de parámetros:}} & \textbf{431,585} \\
+        \hline
+    \end{tabular}
+    \caption{Arquitectura de CNN para detección de bostezo.}
+    \label{tab:tabla CNN yawning}
+\end{table}
+
+Para el entrenamiento, se reutilizó el conjunto de experimentación anterior para tener conjuntos de entrenamiento (50\%), validación (25\%), y prueba (25\%). Para agilizar el entrenamiento y evitar entrenar en información redundante, para cada video, cada 3 imágenes se agarraba una que perteneciera a la clase bostezo, y cada 15 imágenes se agarraba una que perteneciera a la clase normal (en caso de pertenecer a alguna de dichas clases). Se computaron pesos de clases con el método de pesos inversos de clase. Además, durante el entrenamiento se monitoreó el promedio macro del F1-score, a un umbral de decisión de 50\%, para mitigar que el desbalance de clases afecte el entrenamiento. 
+
 \subsection{Estimación de ángulo de cabeceo}
 
 Mientras que en el estado del arte se aprecia un enfoque en estimar la pose completa de la cabeza, en esta investigación se consideró relevante estimar únicamente la rotación de \textit{cabeceo}. A partir de las características extraídas por Dlib se define:
@@ -427,6 +474,18 @@ C.C. Gordon, T. Churchill, C.E. Clauser, B. Bradtmiller, y J.T. Mcconville, "Ant
 
 \bibitem{ref18}
 M. B. Alsina, M. R. Gugnali, V. P. Cazzola, y A. P. Marchioni, Importancia de la evaluación de la vertical subnasal en pacientes rehabilitados con prótesis completa en la asignatura Prótesis B. 2017. [En línea]. Disponible en: http://sedici.unlp.edu.ar/handle/10915/64043
+
+\bibitem{ref19}
+Y. Albadawi, A. AlRedhaei, y M. Takruri, "Real-Time Machine Learning-Based driver drowsiness detection using visual features", {\it{Journal Of Imaging}}, vol. 9, n.o 5, p. 91, abr. 2023, doi: 10.3390/jimaging9050091.
+
+\bibitem{ref20}
+R. R. Provine, "Yawning as a Stereotyped Action Pattern and Releasing Stimulus", {\it{Ethology}}, vol. 72, n.o 2, pp. 109-122, ene. 1986, doi: 10.1111/j.1439-0310.1986.tb00611.x.
+
+\bibitem{ref21}
+S. Abtahi, M. Omidyeganeh, S. Shirmohammadi, y B. Hariri, "YAWDD: Yawning Detection Dataset", {\it{IEEE DataPort}}. 1 de agosto de 2020. doi: 10.21227/e1qm-hb90.
+
+\bibitem{ref22}
+A. Mujtaba, G. Radchenko, M. Masana, y R. Prodan, "YawDD+: Frame-level Annotations for Accurate Yawn Prediction", arXiv, dic. 2025, doi: 10.48550/arxiv.2512.11446.
 
 \end{thebibliography}
 
