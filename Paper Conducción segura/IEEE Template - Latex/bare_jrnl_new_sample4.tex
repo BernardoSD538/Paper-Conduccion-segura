@@ -251,6 +251,28 @@ Al haber observado los resultados anteriores junto con la organización de la in
 \label{fig:evo_prec_dlib}
 \end{figure}
 
+\subsection{Detección de bostezo}
+
+La CNN entrenada se contempló evaluarla a nivel episodio de bostezo. Tras remover episodios muy cortos (de entre 1 a 12 imagenes de duración, lo cual a 30 FPS es de entre 33 a 396 ms) de bostezo de dicha evaluación, se aprecian los resultados tanto en el conjunto de datos de prueba como en el conjunto completo, en la Figura \ref{fig:yawn_metrics_bar_chart}. Se utilizó un umbral de decisión de 80\%, prediciendo episodios que duraran mínimo 1 segundo.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{yawning_metrics_bar_chart.png}
+    \caption{Comparativa de métricas de CNN para ambos conjuntos de datos}
+    \label{fig:yawn_metrics_bar_chart}
+\end{figure}
+
+\subsection{Estimación de ángulo de cabeceo}
+
+Para determinar si los resultados del algoritmo de cálculo de orientación de cabeza son óptimos, se compararon las métricas obtenidas en el análisis con el conjunto de datos \textit{Head Tracking} de la Universidad de Boston con las presentadas en la investigación de Choi y Kim y el estado del arte, que utilizan este mismo conjunto de datos para su análisis. La Figura \ref{fig:HeadPose} muestra esta comparativa.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{MAE_overall.png}
+    \caption{Comparativa de métricas resultantes de algoritmos de orientación de cabeza}
+    \label{fig:HeadPose}
+\end{figure}
+
 \subsection{Detección de distracción}
 La Figura \ref{fig:res_arq} muestra los resultados de entrenamiento de distintas arquitecturas y tecnicas para la predicción de categorías {\it{looking\_road y not\_looking\_road}}. Se muestran valores de exactitud, exahustividad, AUC (Area Under the Curve) y valor F1. Los valores F1 tienen un rango de 0.856 a 0.996, mostrando la variabilidad de resultados entre técnicas. 
 
