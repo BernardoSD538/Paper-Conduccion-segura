@@ -191,7 +191,7 @@ Para el entrenamiento de modelos se utilizó el conjunto de datos DMD, específi
 
 Tras resultados iniciales, se implementó un traslado de lenguaje de Python a C++, buscando tiempos de inferencia mucho menores gracias a la compilación de C++. Este proceso se realizó solo para la C-LSTM, y se utilizó el formato ONNX para poder utilizar el modelo en C++.
 \subsection{Implementación en tiempo real}
-Uno de los objetivos de esta investigación es lograr un funcionamiento {\it{Plug-and-play}} en el sistema, por lo que es necesario añadir ciertos elementos para que la RaspberryPi 5B funcione en su totalidad. 
+Uno de los objetivos de esta investigación es lograr un funcionamiento {\it{Plug-and-play}} en el sistema, por lo que es necesario añadir ciertos elementos para que la Raspberry Pi 5B funcione en su totalidad. 
 
 Para capturar video, se utilizó una cámara web de calidad HD de 1920x1080 píxeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas.
 
@@ -236,7 +236,7 @@ Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$
     \label{tab:blinkDMD_relevant}
 \end{table}
 
-Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar cómo el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
+Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar cómo el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
 
 \begin{figure}[!h]
 \centering
@@ -287,7 +287,7 @@ Respecto al cambio de lenguaje a C++, la Figura \ref{fig:res_lat} muestra la com
 \end{figure}
 
 \subsection{Implementación en tiempo real}
-La Tabla \ref{tab:modul} muestra los tiempos de latencia promedio obtenidos en las versiones modulares de Python y C++. Ambas versiones utilizan la C-LSTM para predicción de distracción, pero la CNN de detección de bostezo se implementa solo en la versión en C++. Es necesario señalar que en C++, al usar {\it{threading}}, los tiempos no se suman, pues se ejecutan en paralelo, pero en Python si se suman al ser secuenciales, lo cual es una desventaja considerable. En lo que respecta FPS, en Python se alcanzó tan solo 7.7. En C++, se consigue un  valor de 13 y 18.89 FPS en las tareas de distracción y somnolencia, respectivamente.
+La Tabla \ref{tab:modul} muestra los tiempos de latencia promedio obtenidos en las versiones modulares de Python y C++. Ambas versiones utilizan la C-LSTM para predicción de distracción, pero la CNN de detección de bostezo se implementa solo en la versión en C++. Es necesario señalar que en C++, al usar {\it{threading}}, los tiempos no se suman, pues se ejecutan en paralelo, pero en Python sí se suman al ser secuenciales, lo cual es una desventaja considerable. En lo que respecta FPS, en Python se alcanzó tan solo 7.7. En C++, se consigue un  valor de 13 y 18.89 FPS en las tareas de distracción y somnolencia, respectivamente.
 
 \begin{table}[h!]
     \centering
