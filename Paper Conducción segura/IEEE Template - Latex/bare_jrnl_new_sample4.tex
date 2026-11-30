@@ -35,7 +35,8 @@
 \maketitle
 
 \begin{abstract}
-This research proposes to develop an SBC-operated plug-and-play system, capable of detecting driver drowsiness and distraction in real time, with the objective of help reducing the risk of road accidents. Drowsiness is detected by processing facial features estimated by on Dlib's 68-point facial landmarker to compute features such as PERCLOS, blink duration, and head pitch; yawning (for drowsiness) and distraction episodes are detected with CNNs.  
+This research proposes to develop an SBC-operated plug-and-play system, capable of detecting driver drowsiness and distraction in real time, with the objective of help reducing the risk of road accidents. Drowsiness is detected by processing facial features estimated by on Dlib's 68-point facial landmarker to compute features such as PERCLOS, blink duration, and head pitch; yawning (for drowsiness) and distraction episodes are detected with CNNs. The final system was able to perform, on average, the drowsiness detection task at approximately 19 FPS, and the distraction task at approximately 13 FPS, enough time for each task to emit timely alerts to the driver, thus helping reduce the risk of road accidents. 
+
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -48,7 +49,7 @@ Drowsiness, distraction, road safety
 
 Gracias al avance tecnológico, existe la posibilidad de monitorear a un conductor y determinar si presenta un estado de somnolencia o distracción a través de métodos de visión computacional e inteligencia artificial. 
 
-Existe literatura que prueba la posibilidad de esta tarea, utilizando distintas métricas del rostro, fisiológicas, o del vehículo para determinar si un conductor está somnoliento o distraído. Los resultados de estas investigaciones son positivos, con algoritmos que pueden predecir con una exactitud de hasta 99\% \cite{ref2}. 
+Existe literatura que demuestra que es posible realizar esta tarea utilizando distintas métricas del rostro, fisiológicas, o del vehículo para determinar si un conductor está somnoliento o distraído. Los resultados de estas investigaciones son positivos, con algoritmos que pueden predecir con una exactitud de hasta 99\% \cite{ref2}. 
 
 Esta investigación busca implementar un sistema en tiempo real implementado en una Raspberry Pi 5B que utilice visión computacional y modelos de inteligencia artificial para ser capaz de detectar tanto la somnolencia como la distracción del conductor, con el objetivo de reducir las muertes por accidentes viales al ofrecer una opción de monitoreo confiable y ligera, accesible para todo el público. 
 
