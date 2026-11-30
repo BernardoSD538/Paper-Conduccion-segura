@@ -92,9 +92,9 @@ Para esta aplicación, el detector nos otorga 6 puntos clave que nos permiten ca
 \label{eq:EAR}
 \end{equation}
 
-Al empezar el programa se realiza una fase de calibración, dentro de la cual se obtiene el \textit{EAR} de ojo abierto y cerrado a partir de su ecuación, y tras esto, una vez se aplica en la información del fotograma actual, esta nos permite realizar todos los procesos relacionados con la detección de parpadeos, el cálculo de su duración y el cálculo del PERCLOS. En el caso de estas dos medidas, se decidió que para determinar que el ojo se encuentra cerrado se utilizaría un umbral del 20\% de apertura del ojo, pues es lo suficientemente restrictivo como para que no se tome cualquier cierre de ojos como un parpadeo y es lo suficientemente permisivo para poder permitir ligeros cambios a la detección de apertura del ojo sin que se deje de detectar el cierre. Algo importante acerca del umbral decidido es que se aplicó en un umbral adaptativo, este utiliza un filtro de mediana seguido por uno de media móvil en las medidas de \textit{EAR} del usuario, y a partir de esos aplica el umbral mencionado, lo cual otorga un umbral capaz de cambiar para adaptarse en dado caso algún factor externo haga algún cambio al \textit{EAR} que se llega a calcular.
+Al empezar el programa se realiza una fase de calibración, dentro de la cual se obtiene el \textit{EAR} de ojo abierto y cerrado a partir de su ecuación, tras esto, se puede aplicar esta información en tiempo real para obtener la duración de parpadeos y el PERCLOS. En el caso de estas dos medidas, se decidió que para determinar que el ojo se encuentra cerrado se utilizaría un umbral del 20\% de apertura del ojo, pues es lo suficientemente restrictivo como para que no se tome cualquier cierre de ojos como un parpadeo y es lo suficientemente permisivo para poder permitir ligeros cambios a la detección de apertura del ojo sin que se deje de detectar el cierre. Algo importante acerca del umbral decidido es que se aplicó en un umbral adaptativo, este utiliza un filtro de mediana seguido por uno de media móvil en las medidas de \textit{EAR} del usuario, y a partir de esos aplica el umbral mencionado, lo cual otorga un umbral capaz de cambiar para adaptarse en dado caso algún factor externo haga algún cambio al \textit{EAR} que se llega a calcular.
 
-Para determinar la duración de los parpadeos detectados se utiliza el umbral mencionado, y una vez el \textit{EAR} actual cruza este empieza un contador que termina únicamente cuando el ojo se vuelve a abrir y se sale del umbral, en nuestra implementación, cualquier párpado con duración que supere los 500 ms es considerado alarmante. Tras esto, para poder calcular el PERCLOS se utilizó una ventana móvil que pueda contener la información de todos los fotogramas de los últimos 30 segundos, y que a partir de esta obtiene un porcentaje del tiempo que permanecieron cerrados los ojos durante esa ventana, en nuestra investigación, si este porcentaje supera el 15\% se registra como episodio de somnolencia.
+Para determinar la duración de los parpadeos detectados se utiliza el umbral mencionado, y una vez el \textit{EAR} actual cruza este empieza un contador que termina únicamente cuando el ojo se vuelve a abrir y se sale del umbral, en nuestra implementación, cualquier parpadeo con duración que supere los 500 ms es considerado alarmante. Tras esto, para poder calcular el PERCLOS se utilizó una ventana móvil que pueda contener la información de todos los fotogramas de los últimos 30 segundos, y que a partir de esta obtiene un porcentaje del tiempo que permanecieron cerrados los ojos durante esa ventana, en nuestra investigación, si este porcentaje supera el 15\% se registra como episodio de somnolencia.
 
 Finalmente, al tener el programa listo, se realizaron diversas pruebas de su rendimiento utilizando el conjunto de datos del \textit{DMD}.
 
@@ -195,15 +195,16 @@ Tras resultados iniciales, se implemento un traslado de lenguaje de Python a C++
 \subsection{Implementación en tiempo real}
 Uno de los objetivos de esta investigación es lograr un funcionamiento {\it{Plug-and-play}} en el sistema, por lo que es necesario añadir ciertos elementos para que la RaspberryPi 5B funcione en su totalidad. 
 
-Para capturar video, se utilizó una cámara web de calidad HD de 1980x1080 pixeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas. Se buscó que esta fuera un modelo pequeño y que tuviera solamente conexión USB para un uso sencillo en la Raspberry Pi. 
+Para capturar video, se utilizó una cámara web de calidad HD de 1980x1080 pixeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas.
 
-Para poder alimentar correctamente a la RaspberryPi 5B dentro del vehículo, se propone utilizar un adaptador de toma de corriente de 12V capaz de regular corriente y voltaje con un cable PD. Una alimentación estable es necesaria, pues cambios en la corriente o niveles bajos presentan un mal funcionamiento de periféricos y del algoritmo en tiempo real.
+Para poder alimentar correctamente a la RaspberryPi 5B dentro del vehículo, se propone utilizar un adaptador de toma de corriente de 12V capaz de regular corriente y voltaje con un cable PD.
 
 Finalmente, se añade una IMU MPU-6050 para agregar la capacidad de medir aceleración, y con ello determinar si se esta moviendo el carro o no. Con esta medición, se busca implementar la condición de que no se envíen alarmas mientras el carro este detenido, evitando así falsos positivos. 
 
 Se añadió la capacidad de enviar mensajes de notificación a algún contacto celular a través de la plataforma Telegram. Se utiliza un bot que al usar un API es capaz de enviar mensajes a un destinario, una vez teniendo su ID. 
 
 El sistema de alarma fue diseñado de manera especial con un coordinador de alertas que da prioridad a las alertas de somnolencia sobre las de distracción. La alarma de somnolencia fue diseñada con sonidos con aumento en decibeles a lo largo del tiempo para llamar la atención del conductor más fácilmente.
+
 Respecto al funcionamiento del algoritmo, al combinar todas las tareas mencionadas, se siguió una estructura modular. 
 
 Tras pruebas iniciales, el código se presento muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardades del algoritmo \cite{ref13}. Adicionalmente, se traslado la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
@@ -306,7 +307,7 @@ La Tabla \ref{tab:modul} muestra los tiempos de latencia promedio obtenidos en l
 \end{table}
 
 \section{Discusión y trabajo futuro}
-Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit(DMD), se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
+Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit{DMD}, se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
 
 Es posible evaluar detección de episodios de bostezo con YawDD, pero es importante conocer 1) qué tan cortos se llegan a anotar en YawDD+, y 2) qué episodios pudieran no ser representativos de bostezos reales (en ocasiones parece que se les pidió a los participantes bostezar, pero en pleno bostezo sonreían / se reían), a fin de que los episodios considerados concuerden con el tipo de episodios que se buscan detectar. 
 
@@ -322,8 +323,8 @@ Respecto a la versión final del algoritmo, se considera que funciona correctame
 
 \section{Conclusión}
 Con resultados finales que tienen un algoritmo funcional en tiempo real a un minimo de 13 FPS para distracción y aproximadamente 19 FPS para somnolencia, se concluye que es factible implementar un sistema de detección de somnolencia y distracción en tiempo real. Los módulos de detección presentan exactitudes mayores a 90\% (donde aplique), lo que demuestra que las detecciones no solo son oportunas sino también exactas. 
-\section*{Acknowledgments}
-This should be a simple paragraph before the References to thank those individuals and institutions who have supported your work on this article.
+\section*{Agradecimientos}
+Por su gran apoyo en el desarrollo de esta investigación, le damos un breve agradecimiento al Dr. Antonio Martínez Torteya.
 
 {\appendix[Modelo matemático para estimación de ángulo de cabeceo]
 
