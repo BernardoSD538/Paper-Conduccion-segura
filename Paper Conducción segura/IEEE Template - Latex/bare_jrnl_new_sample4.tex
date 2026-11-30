@@ -7,6 +7,7 @@
 \usepackage{textcomp}
 \usepackage{stfloats}
 \usepackage{url}
+\usepackage{hyperref}
 \usepackage{verbatim}
 \usepackage{graphicx}
 \usepackage{cite}
@@ -15,6 +16,9 @@
 % updated with editorial comments 8/9/2021
 \newcommand{\vect}[1]{\ensuremath{\mathbf{#1}}}
 \renewcommand{\appendixname}{Anexo}
+\hypersetup{
+  hidelinks
+}
 
 \begin{document}
 
@@ -44,7 +48,7 @@ Antonio Martínez
 \maketitle
 
 \begin{abstract}
-This research proposes to develop an SBC-operated plug-and-play system, capable of detecting driver drowsiness and distraction in real time, with the objective of help reducing the risk of road accidents. Drowsiness is detected by processing facial features estimated by on Dlib's 68-point facial landmarker to compute features such as PERCLOS, blink duration, and head pitch; yawning (for drowsiness) and distraction episodes are detected with CNNs. The final system was able to perform, on average, the drowsiness detection task at approximately 19 FPS, and the distraction task at approximately 13 FPS, enough time for each task to emit timely alerts to the driver, thus helping reduce the risk of road accidents. 
+This research proposes to develop an SBC-operated plug-and-play system, capable of detecting driver drowsiness and distraction in real time, with the objective of helping reduce the risk of road accidents. Drowsiness is detected by processing facial features estimated by Dlib's 68-point facial landmarker to compute features such as PERCLOS, blink duration, and head pitch; yawning (for drowsiness) and distraction episodes are detected with CNNs. The final system was able to perform, on average, the drowsiness detection task at approximately 19 FPS, and the distraction task at approximately 13 FPS, enough time for each task to emit timely alerts to the driver, thus helping reduce the risk of road accidents. 
 
 \end{abstract}
 
@@ -66,18 +70,18 @@ Esta investigación busca implementar un sistema en tiempo real implementado en 
 
 En la actualidad ya existen diversos sistemas capaces de detectar distracción y somnolencia en conductores, pero estos se suelen encontrar como ADAS (\textit{Advanced Driver Assistance Systems}), los cuales suelen encontrarse únicamente en ciertos vehículos. Nuestra propuesta es una alternativa con la capacidad de integrarla en cualquier vehículo de forma más económica.
 
-\subsection{Detección de somnolenica}
+\subsection{Detección de somnolencia}
 La detección de somnolencia se divide en dos áreas principales, y estas se relacionan con la manera en la que se mide la somnolencia, siendo estas objetivas y subjetivas. 
 
-Las mediciones subjetivas se obtienen mediante métricas que el mismo sujeto de prueba llena, es decir, la persona misma establece que tan dormido se siente. Estas métricas incluyen la Karolinska Sleepiness Sclae (KSS), una de las escalas más comúnmente utilizada en el estado del arte. Para este tipo de medición, las redes neuronales suelen ser el método de clasificación más utilizado, gracias a que las escalas presentan facilidad para ser clasificadas \cite{hassan2026_dms_survey}.
+Las mediciones subjetivas se obtienen mediante métricas que el mismo sujeto de prueba llena, es decir, la persona misma establece qué tan dormido se siente. Estas métricas incluyen la Karolinska Sleepiness Scale (KSS), una de las escalas más comúnmente utilizada en el estado del arte. Para este tipo de medición, las redes neuronales suelen ser el método de clasificación más utilizado, gracias a que las escalas presentan facilidad para ser clasificadas \cite{hassan2026_dms_survey}.
 
-Por otro lado, las mediciones objetivas se obtiene a través de la observación de indicadores fisiológicos y de comportamiento, así como mediciones relacionadas con el vehículo \cite{hassan2026_dms_survey}. En esta investigación se utilizan las métricas de comportamiento, así que se dará enfoque a estas.
+Por otro lado, las mediciones objetivas se obtienen a través de la observación de indicadores fisiológicos y de comportamiento, así como mediciones relacionadas con el vehículo \cite{hassan2026_dms_survey}. En esta investigación se utilizan las métricas de comportamiento, así que se dará enfoque a estas.
 
-El PERCLOS (Percentage of Eye Closure) es la métrica más mencionada en el estado del arte. Esta mide el tiempo en el cual el ojo permanece al menos 80\% cerrado dentro de una ventana de tiempo específica, como un minuto o treinta segundos. Para la medición del PERCLOS suelen utilizarse algoritmos de procesamiento de imagen. Con librerías como Dlib y OpenCV, un programa puede detectar el rostro del conductor en una imagen y obtener métricas relacionadas con el mismo, como lo son el EAR (Eye Aspect Ratio) y MAR (Mouth Aspect Ratio) usando un mapeo de 68 puntos del rostro que contiene la librería Dlib \cite{minhas2024_visual_eeg}. Las conclusiones de \cite{wierwille1994_perclos} llevan a conclusiones de que el PERCLOS es una métrica relevante al compararla con métricas fisiológicas, las más objetivas, por lo que el PERCLOS es una métrica del rostro confiable. 
+El PERCLOS (Percentage of Eye Closure) es la métrica más mencionada en el estado del arte. Esta mide el tiempo en el cual el ojo permanece al menos 80\% cerrado dentro de una ventana de tiempo específica, como un minuto o treinta segundos. Para la medición del PERCLOS suelen utilizarse algoritmos de procesamiento de imagen. Con librerías como Dlib y OpenCV, un programa puede detectar el rostro del conductor en una imagen y obtener métricas relacionadas con el mismo, como lo son el EAR (Eye Aspect Ratio) y MAR (Mouth Aspect Ratio) usando un mapeo de 68 puntos del rostro que contiene la librería Dlib \cite{minhas2024_visual_eeg}. Las conclusiones de \cite{wierwille1994_perclos} indican que el PERCLOS es una métrica relevante al compararla con métricas fisiológicas, las más objetivas, por lo que el PERCLOS es una métrica del rostro confiable. 
 
-La duración de parpadeo es también una métrica muy utilizada en la literatura, gracias a que esté establecido en \cite{schleicher2008_blinks} que un parpadeo donde el ojo permanece cerrado 500 ms es un microsueño, por lo que es fácil establecer somnolencia con esta métrica. Además, esta se puede medir utilizando EAR, lo que facilita el uso conjunto de PERCLOS y duración de parpadeo.
+La duración de parpadeo es también una métrica muy utilizada en la literatura, gracias a que se establece en \cite{schleicher2008_blinks} que un parpadeo donde el ojo permanece cerrado 500 ms es un microsueño, por lo que es fácil establecer somnolencia con esta métrica. Además, esta se puede medir utilizando EAR, lo que facilita el uso conjunto de PERCLOS y duración de parpadeo.
 
-Existen métricas de comportamiento que se utilizan como secundarias, debido a que investigaciones revelan que no son tan confiables como el PERCLOS o la duración de parpadeo. El bostezo es una de estas, y puede ser detectado utilizando el anteriormente mencionado MAR. \cite{deng2019_facial_features} establece que es posible discernir cuáles son los valores de MAR que indican bostezo, diferenciando con las ocasiones en las que el conductor habla o canta. \cite{albadawi2023_visual_drowsiness} determina que un bostezo dura, en promedio, de 4 a 6 segundos, lo cual puede utilizarse como referencia para definición de detección de bostezo. 
+Existen métricas de comportamiento que se utilizan como secundarias, debido a que investigaciones revelan que no son tan confiables como el PERCLOS o la duración de parpadeo. El bostezo es una de estas, y puede ser detectado utilizando el anteriormente mencionado MAR. \cite{deng2019_facial_features} establece que es posible discernir cuáles son los valores de MAR que indican bostezo, diferenciando con las ocasiones en las que el conductor habla o canta. \cite{albadawi2023_visual_drowsiness} determina que un bostezo dura, en promedio, de 4 a 6 segundos, lo cual puede utilizarse como referencia para la definición la de detección de bostezo. 
 
 La pose de cabeza es otra de las métricas secundarias en la literatura. Esta métrica no está tan cubierta como las anteriores, aunque existen propuestas que estiman coordenadas 3D de una imagen 2D para obtener la pose y determinar si el conductor está cabeceando, comportamiento relacionado con la somnolencia \cite{choi2014_head_pose}.
 
@@ -102,7 +106,7 @@ Para esta aplicación, el detector nos otorga 6 puntos clave que nos permiten ca
 \label{eq:EAR}
 \end{equation}
 
-Al empezar el programa se realiza una fase de calibración, dentro de la cual se obtiene el \textit{EAR} de ojo abierto y cerrado a partir de su ecuación, tras esto, se puede aplicar esta información en tiempo real para obtener la duración de parpadeos y el PERCLOS. En el caso de estas dos medidas, se decidió que para determinar que el ojo se encuentra cerrado se utilizaría un umbral del 20\% de apertura del ojo, pues es usado comúnmente en este tipo de investigaciones de este tipo. Algo importante acerca del umbral decidido es que se aplicó en un umbral adaptativo, este utiliza un filtro de mediana seguido por uno de media móvil en las medidas de \textit{EAR} del usuario, y a partir de esos aplica el umbral mencionado, lo cual otorga un umbral capaz de cambiar para adaptarse en dado caso algún factor externo haga algún cambio al \textit{EAR} que se llega a calcular.
+Al empezar el programa se realiza una fase de calibración, dentro de la cual se obtiene el \textit{EAR} de ojo abierto y cerrado a partir de su ecuación, tras esto, se puede aplicar esta información en tiempo real para obtener la duración de parpadeos y el PERCLOS. En el caso de estas dos medidas, se decidió que, para determinar si el ojo se encuentra cerrado se utilizaría un umbral del 20\% de apertura del ojo, pues es usado comúnmente en este tipo de investigaciones. Algo importante acerca del umbral decidido es que se aplicó en un umbral adaptativo, este utiliza un filtro de mediana seguido por uno de media móvil en las medidas de \textit{EAR} del usuario, y a partir de esos aplica el umbral mencionado, lo cual otorga un umbral capaz de cambiar para adaptarse en dado caso algún factor externo haga algún cambio al \textit{EAR} que se llega a calcular.
 
 Para determinar la duración de los parpadeos detectados se utiliza el umbral mencionado, y una vez el \textit{EAR} actual cruza este empieza un contador que termina únicamente cuando el ojo se vuelve a abrir y se sale del umbral, en nuestra implementación, cualquier parpadeo con duración que supere los 500 ms es considerado alarmante. Tras esto, para poder calcular el PERCLOS se utilizó una ventana móvil que pueda contener la información de todos los fotogramas de los últimos 30 segundos, y que a partir de esta obtiene un porcentaje del tiempo que permanecieron cerrados los ojos durante esa ventana, en nuestra investigación, si este porcentaje supera el 15\% se registra como episodio de somnolencia.
 
@@ -183,17 +187,17 @@ La constante $K_{\mathrm{pitch}}$, junto con el resto del planteamiento del mode
 
 
 \subsection{Detección de distracción}
-Para el entrenamiento de modelos se utilizó el conjunto de datos DMD, específicamente las dos anotaciones relacionadas a la mira del conductor, {\it{looking\_road y not\_looking\_road}}. Con el objetivo de determinar que tan compleja tiene que ser la técnica de predicción, se entrenaron diferentes arquitecturas y técnica para comparar resultados y tiempo de procesamiento. Se propone la LightGazeCNN, una CNN (Convolutional Neural Network) de solo 4 capas ocultas, buscando eficiencia computacional. También se entrenaron la MobileNetV3 y ResNet18. Después se realizó optimización de hiperparámetros para la LightGazeCNN y ResNet18. Finalmente, buscando aún más complejidad, se entrenó una C-LSTM que utiliza la ResNet18 para la sección convolucional y cuenta con 2 capas LSTM (Long Short-Term Memory). Para el sistema de detección en tiempo real, se siguio la regla de 2 segundos establecida en \cite{nhtsa2012_distraction_guidelines}.
+Para el entrenamiento de modelos se utilizó el conjunto de datos DMD, específicamente las dos anotaciones relacionadas a la mira del conductor, {\it{looking\_road y not\_looking\_road}}. Con el objetivo de determinar que tan compleja tiene que ser la técnica de predicción, se entrenaron diferentes arquitecturas y técnica para comparar resultados y tiempo de procesamiento. Se propone la LightGazeCNN, una CNN (Convolutional Neural Network) de solo 4 capas ocultas, buscando eficiencia computacional. También se entrenaron la MobileNetV3 y ResNet18. Después se realizó optimización de hiperparámetros para la LightGazeCNN y ResNet18. Finalmente, buscando aún más complejidad, se entrenó una C-LSTM que utiliza la ResNet18 para la sección convolucional y cuenta con 2 capas LSTM (Long Short-Term Memory). Para el sistema de detección en tiempo real, se siguió la regla de 2 segundos establecida en \cite{nhtsa2012_distraction_guidelines}.
 
 Tras resultados iniciales, se implementó un traslado de lenguaje de Python a C++, buscando tiempos de inferencia mucho menores gracias a la compilación de C++. Este proceso se realizó solo para la C-LSTM, y se utilizó el formato ONNX para poder utilizar el modelo en C++.
 \subsection{Implementación en tiempo real}
 Uno de los objetivos de esta investigación es lograr un funcionamiento {\it{Plug-and-play}} en el sistema, por lo que es necesario añadir ciertos elementos para que la RaspberryPi 5B funcione en su totalidad. 
 
-Para capturar video, se utilizó una cámara web de calidad HD de 1980x1080 píxeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas.
+Para capturar video, se utilizó una cámara web de calidad HD de 1920x1080 píxeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas.
 
 Para poder alimentar correctamente a la Raspberry Pi 5B dentro del vehículo, se propone utilizar un adaptador de toma de corriente de 12 V capaz de regular corriente y voltaje con un cable PD.
 
-Finalmente, se añade una IMU MPU-6050 para agregar la capacidad de medir aceleración, y con ello determinar si se está moviendo el carro o no. Con esta medición, se busca implementar la condición de que no se envíen alarmas mientras el carro este detenido, evitando así falsos positivos. 
+Finalmente, se añade una IMU MPU-6050 para agregar la capacidad de medir aceleración, y con ello determinar si se está moviendo el carro o no. Con esta medición, se busca implementar la condición de que no se envíen alarmas mientras el carro esté detenido, evitando así falsos positivos. 
 
 Se añadió la capacidad de enviar mensajes de notificación a algún contacto celular a través de la plataforma Telegram. Se utiliza un bot que al usar una API es capaz de enviar mensajes a un destinatario, una vez teniendo su ID. 
 
@@ -203,7 +207,7 @@ Respecto al funcionamiento del algoritmo, al combinar todas las tareas mencionad
 
 Tras pruebas iniciales, el código se presentó muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardadas del algoritmo \cite{alsudani2024_multithreading}. Adicionalmente, se trasladó la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
 
-El funcionamiento general del sistema se muestra en la Figura \ref{fig:programa_completo}, donde se puede apreciar las diferentes tareas y secciones del algoritmo, así como las secciones que se mantienen secuenciales. 
+El funcionamiento general del sistema se muestra en la Figura \ref{fig:programa_completo}, donde se pueden apreciar las diferentes tareas y secciones del algoritmo, así como las secciones que se mantienen secuenciales. 
 
 \begin{figure}[h!]
 \centering
@@ -232,7 +236,7 @@ Tras realizar pruebas de detección de parpadeos relevantes ($\ge 500\text{ ms}$
     \label{tab:blinkDMD_relevant}
 \end{table}
 
-Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar como el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
+Al haber observado los resultados anteriores junto con la organización de la información en el conjunto de datos del \textit{DMD}, ya sabiendo que los fotogramas en las etiquetas de \textit{Opening} y \textit{Closing} agregan unos cuantos fotogramas extra al parpadeo, se decidió hacer una prueba adicional para verificar cómo el umbral de tiempo afecta los falsos positivos de los parpadeos relevantes, los resultados se pueden observar en la figura \ref{fig:evo_prec_dlib}.
 
 \begin{figure}[!h]
 \centering
@@ -309,9 +313,9 @@ Si bien la CNN de detección de bostezo obtuvo una exactitud y precisión mayor 
 
 Estimar el cabeceo, en lugar de la pose completa de la cabeza, nos permitió tener más espacio libre para otras tareas del sistema, y facilitó la posibilidad de hacer calibración sin intervención manual del usuario. Otra ventaja del método es que es posible utilizar diferentes predictores de características faciales mientras estimen las usadas en el método. Los resultados muestran que es competitivo con otras investigaciones publicadas. Asimismo, muestran uno de los beneficios del desarrollo agéntico: no solamente reducir el tiempo de desarrollo, sino también poder integrar conceptos actuales en la literatura para proponer soluciones, y que estas se puedan inspeccionar, evaluar, y mejorar en el futuro. % Trabajo futuro puede involucrar considerar la distacia horizontal entre los puntos c y e, y hacer un desarrollo trigonométrico más preciso con ayuda de más datos antropométricos, y evaluar la mejora en exactitud resultante. 
 
-La detección de distracción con el uso de aprendizaje profundo es posible de realizar con resultados muy capaces, llegando hasta un 98\% de exhaustividad en la C-LSTM, el modelo final utilizado. La implementación de C++ como lenguaje muestra resultados impresionantes en un inicio, cortando por la mitad el tiempo. Sin embargo, observando los resultados del sistema modular, el tiempo de la tarea de distracción se mantiene alto. No se llega a una conclusión de porque, por lo que se propone como trabajo futuro la investigación de este aspecto del algoritmo. 
+La detección de distracción con el uso de aprendizaje profundo es posible de realizar con resultados muy capaces, llegando hasta un 98\% de exhaustividad en la C-LSTM, el modelo final utilizado. La implementación de C++ como lenguaje muestra resultados impresionantes en un inicio, cortando por la mitad el tiempo. Sin embargo, observando los resultados del sistema modular, el tiempo de la tarea de distracción se mantiene alto. No se llega a una conclusión de por qué, por lo que se propone como trabajo futuro la investigación de este aspecto del algoritmo. 
 
-El método de alimentación propuesto no funciono como se esperaba. Este no fue capaz de alimentar a la Raspberry Pi con la configuración correcta. Sin embargo, aquí se propone una nueva solución. Se puede implementar un adaptador de 12 V que contenga como salida cables positivo y negativo de 16 AWG, con el propósito de poder ser conectado a un convertidor buck de 12 V a 5 V con máximo de 5A.
+El método de alimentación propuesto no funcionó como se esperaba. Este no fue capaz de alimentar a la Raspberry Pi con la configuración correcta. Sin embargo, aquí se propone una nueva solución. Se puede implementar un adaptador de 12 V que contenga como salida cables positivo y negativo de 16 AWG, con el propósito de poder ser conectado a un convertidor buck de 12 V a 5 V con máximo de 5A.
 
 Respecto a la versión final del algoritmo, se considera que funciona correctamente, pues este alcanza un mínimo de 13 FPS, lo suficiente para tener un funcionamiento suave y eficaz en tiempo real. La implementación de {\it{threading}} y el uso del lenguaje C++ fue clave para obtener estos resultados. Por otro lado, los resultados del código en Python dejan claro que una versión modular sin ningún tipo de optimización no puede ser implementada en una Raspberry Pi 5B, pues funcionó solo a 7.7 FPS y presentó {\it{lag}} al usarse en tiempo real.
 
@@ -335,7 +339,7 @@ Asimismo, dado que dichos modelos participaron directamente en la implementació
 
 \section{Modelo matemático para estimación de ángulo de cabeceo}
 
-Consideremos la Figura \ref{fig:roll_pitch_yaw_reference} como referencia considerada para describir los 3 ejes de rotación de un objeto 3D: alabeo (roll), cabeceo (pitch), y guiñada (yaw). Si analizamos la proyección 2D del rostro de una persona vemos que si gira su cabeza hacia arriba la distancia vertical entre la punta de la nariz y el mentón aumenta. En cambio, si gira su cabeza hacia abajo, disminuye. Sucede lo mismo con la distancia vertical entre los ojos y la punta de la nariz, de forma inversa. Esto se ve en la Figura \ref{fig:pitch_distances}. Es a través de esto que se puede inferir que es posible usar distancias entre características faciales para determinar el ángulo de cabeceo de la cabeza de un conductor con respecto a su posición neutral: viendo completamente hacia al frente.
+Consideremos la Figura \ref{fig:roll_pitch_yaw_reference} como referencia considerada para describir los 3 ejes de rotación de un objeto 3D: alabeo (roll), cabeceo (pitch), y guiñada (yaw). Si analizamos la proyección 2D del rostro de una persona vemos que si gira su cabeza hacia arriba la distancia vertical entre la punta de la nariz y el mentón aumenta. En cambio, si gira su cabeza hacia abajo, disminuye. Sucede lo mismo con la distancia vertical entre los ojos y la punta de la nariz, de forma inversa. Esto se ve en la Figura \ref{fig:pitch_distances}. Es a través de esto que se puede inferir que es posible usar distancias entre características faciales para determinar el ángulo de cabeceo de la cabeza de un conductor con respecto a su posición neutral: viendo completamente hacia el frente.
 
 \begin{figure}[h!]
     \centering
@@ -352,7 +356,7 @@ Consideremos la Figura \ref{fig:roll_pitch_yaw_reference} como referencia consid
     \label{fig:pitch_distances}
 \end{figure}
 
-Consideremos el perfil de la cabeza de una persona viendo hacia una cámara de vídeo. Sean $c, e, n$ las ubicaciones de los puntos en 3D asociados a las siguientes características faciales: el mentón, el punto medio entre los ojos, y la punta de la nariz. Cuando el cabeceo $\phi = 0$, sea $Y_e$ y $Y_c$ la distancia vertical entre $e$ y $n$, y la distancia vertical entre $n$ y $c$, respectivamente, en centímetros (Figura \ref{fig:lateral_face_vert_dists}). Representemos ahora la cabeza trazando un eje de referencia justo debajo de $e$, y justo a la izquierda de $n$, cuyo eje horizontal marque la orientación donde el cabeceo $\phi = 0$; sea $Z_n$ la distancia entre el origen y $n$, en centímetros (Figura \ref{fig:nodding_axis1}).
+Consideremos el perfil de la cabeza de una persona viendo hacia una cámara de vídeo. Sean $c, e, n$ las ubicaciones de los puntos en 3D asociados a las siguientes características faciales: el mentón, el punto medio entre los ojos, y la punta de la nariz. Cuando el cabeceo $\phi = 0$, sean $Y_e$ y $Y_c$ las distancias vertical entre $e$ y $n$, y la distancia vertical entre $n$ y $c$, respectivamente, en centímetros (Figura \ref{fig:lateral_face_vert_dists}). Representemos ahora la cabeza trazando un eje de referencia justo debajo de $e$, y justo a la izquierda de $n$, cuyo eje horizontal marque la orientación donde el cabeceo $\phi = 0$; sea $Z_n$ la distancia entre el origen y $n$, en centímetros (Figura \ref{fig:nodding_axis1}).
 
 \begin{figure}[h!]
     \centering
@@ -443,7 +447,7 @@ Se puede ver que los promedios no distan mucho uno del otro. En nuestro caso se 
 El código final desarrollado en esta investigación se encuentra en el repositorio de GitHub a continuación:
 
 \begin{center}
-\url{https://github.com/BernardoSD538/Sistema-de-deteccion-de-distraccion-y-somnolencia-al-volante}
+\resizebox{\columnwidth}{!}{\href{https://github.com/BernardoSD538/Sistema-de-deteccion-de-distraccion-y-somnolencia-al-volante}{\nolinkurl{https://github.com/BernardoSD538/Sistema-de-deteccion-de-distraccion-y-somnolencia-al-volante}}}
 \end{center}
 }
 
@@ -476,7 +480,7 @@ El código final desarrollado en esta investigación se encuentra en el reposito
 \bibliographystyle{IEEEtran}
 
 \bibitem{oms_road_traffic}
-{\it{OMS}}. Road traffic injures [Online]. Available: https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries
+{\it{OMS}}. Road traffic injuries [Online]. Available: https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries
 
 \bibitem{shaik2023_drowsiness_review}
 E. M. Shaik, "A systematic review on detection and prediction of driver drowsiness", {\it{Transportation Research Interdisciplinary Perspectives}}, vol.21, pp.100846, 2023.
@@ -494,7 +498,7 @@ W. W. Wierwillle, L. A. Ellsworth, S. S. Wreggit, K. J. Fairbanks y C. L. Kirn,{
 R. Schleicher, N. Galley, S. Briest y L. Galley, "Blinks and saccades as indicators of fatigue in sleepiness warnings: Looking tired?," {\it{Ergonomics}}, vol. 51, no.7, pp.982-1010, 2008.
 
 \bibitem{deng2019_facial_features}
-W. Deng y R. Wu, "Real-time driver-drowsiness detection system using facial feautres," {\it{IEEE Access}}, vol. 7, pp.118727-118738, 2019.
+W. Deng y R. Wu, "Real-time driver-drowsiness detection system using facial features," {\it{IEEE Access}}, vol. 7, pp.118727-118738, 2019.
 
 \bibitem{albadawi2023_visual_drowsiness}
 Y. Albadawi, A. AlRedhaei, y M. Takruri, "Real-Time Machine Learning-Based driver drowsiness detection using visual features", {\it{Journal Of Imaging}}, vol. 9, n.o 5, p. 91, abr. 2023, doi: 10.3390/jimaging9050091.
@@ -506,7 +510,7 @@ I. H. Choi y Y. G. Kim, "Head pose and gaze direction tracking for detecting a d
 M. S. Majdi, R. Sundaresh, J. T. Gill y J. J. Rodriguez, "Drive-net: Convolutional network for driver distraction detection," {\it{IEEE Southwest Symposium on Image Analysis and Interpretation}} 
 
 \bibitem{tang2024_cnn_transformer}
-X. Tang, Y. Chen, Y. Ma, W. Yang, H. Zhou y J. Huang, "A lightweight model combining convolutional neural network and transformerfor driver distraction recognition," {\it{Engineering Applications of Artificial Intelligence}}, vol. 132, pp.107910, 2024.
+X. Tang, Y. Chen, Y. Ma, W. Yang, H. Zhou y J. Huang, "A lightweight model combining convolutional neural network and transformer for driver distraction recognition," {\it{Engineering Applications of Artificial Intelligence}}, vol. 132, pp.107910, 2024.
 
 \bibitem{nhtsa2012_distraction_guidelines}
 N. H. T. S. A., {\it{Visual-Manual NHTSA Driver Distraction Guidelines}}, U.S. 
@@ -522,7 +526,7 @@ S. Abtahi, M. Omidyeganeh, S. Shirmohammadi, y B. Hariri, "YAWDD: Yawning Detect
 A. Mujtaba, G. Radchenko, M. Masana, y R. Prodan, "YawDD+: Frame-level Annotations for Accurate Yawn Prediction", arXiv, dic. 2025, doi: 10.48550/arxiv.2512.11446.
 
 \bibitem{alsudani2024_multithreading}
-A. H. Al-sudani, B. M. Mahmmod, F. A. Sabir, S. H. Abdulhussain, M. Alsabah y W. N. Flayyih, "Multithreading-based algorithm for high-performance tchebichef polyomials with higher orders. {\it{Algorithms}}, vol. 17, no. 9, pp. 381, 2024.
+A. H. Al-sudani, B. M. Mahmmod, F. A. Sabir, S. H. Abdulhussain, M. Alsabah y W. N. Flayyih, "Multithreading-based algorithm for high-performance tchebichef polynomials with higher orders. {\it{Algorithms}}, vol. 17, no. 9, pp. 381, 2024.
 
 \bibitem{mounika2022_ear_mar_pose}
 T. V. N. S. R. S. Mounika, P. H. Phanindra, N. V. V. N. S. Charan, Y. K. K. Reddy, y S. Govindu, "Driver Drowsiness Detection Using Eye Aspect Ratio (EAR), Mouth Aspect Ratio (MAR), and Driver Distraction Using Head Pose Estimation", en {\it{Lecture notes in networks and systems}}, 2022, pp. 619-627. doi: 10.1007/978-981-16-5987-4-63.
