@@ -7,7 +7,6 @@
 \usepackage{textcomp}
 \usepackage{stfloats}
 \usepackage{url}
-\usepackage{hyperref}
 \usepackage{verbatim}
 \usepackage{graphicx}
 \usepackage{cite}
@@ -16,9 +15,6 @@
 % updated with editorial comments 8/9/2021
 \newcommand{\vect}[1]{\ensuremath{\mathbf{#1}}}
 \renewcommand{\appendixname}{Anexo}
-\hypersetup{
-  hidelinks
-}
 
 \begin{document}
 
@@ -86,9 +82,7 @@ Existen métricas de comportamiento que se utilizan como secundarias, debido a q
 La pose de cabeza es otra de las métricas secundarias en la literatura. Esta métrica no está tan cubierta como las anteriores, aunque existen propuestas que estiman coordenadas 3D de una imagen 2D para obtener la pose y determinar si el conductor está cabeceando, comportamiento relacionado con la somnolencia \cite{choi2014_head_pose}.
 
 \subsection{Detección de distracción}
-El uso de redes neuronales convolucionales para clasificación y detección de distracción está bien documentado en el estado del arte. Existen ya múltiples conjuntos de datos diseñados para entrenar modelos que cumplan con esta tarea. AUC DDD, State-Farm y Driver Monitoring Dataset son algunas de las más mencionadas. En la literatura se consiguen técnicas de inteligencia artificial que consiguen exactitudes con rangos de 95\% \cite{majdi_drivenet_distraction} a 99.91\% \cite{tang2024_cnn_transformer}.
-
-\cite{nhtsa2012_distraction_guidelines} establece que una distracción de conductor se define cuando este no preste atención por más de 2 segundos, por lo que se puede utilizar esta métrica como base para definir la detección de distracción
+El uso de redes neuronales convolucionales para clasificación y detección de distracción está bien documentado en el estado del arte. Existen ya múltiples conjuntos de datos diseñados para entrenar modelos que cumplan con esta tarea. AUC DDD, State-Farm y Driver Monitoring Dataset son algunas de las más mencionadas. En la literatura se consiguen técnicas de inteligencia artificial que consiguen exactitudes con rangos de 95\% \cite{majdi_drivenet_distraction} a 99.91\% \cite{tang2024_cnn_transformer}. \cite{nhtsa2012_distraction_guidelines} establece que una distracción de conductor se define cuando este no preste atención por más de 2 segundos, por lo que se puede utilizar esta métrica como base para definir la detección de distracción
 
 \section{Metodología}
 \subsection{Cálculo de duración de parpadeo y PERCLOS}
@@ -120,7 +114,7 @@ Se intentó detectar episodios de bostezos para cada imagen cuyo MAR exceda el v
 
 Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión, debido a que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por lo tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
 
-La red entrenada recibe una imagen de 112 $\times$ 112, y se compone por 4 bloques convolucionales secuenciales y 2 capas densamente conectadas. Para el entrenamiento, se reutilizó el conjunto de experimentación anterior para tener conjuntos de entrenamiento (50\%), validación (25\%), y prueba (25\%). Para agilizar el entrenamiento y evitar entrenar en información redundante, para cada video, cada 3 imágenes se agarraba una que perteneciera a la clase bostezo, y cada 15 imágenes se agarraba una que perteneciera a la clase normal (en caso de pertenecer a alguna de dichas clases). Se computaron pesos de clases con el método de pesos inversos de clase. Además, durante el entrenamiento se monitoreó el promedio macro del F1-score, a un umbral de decisión de 50\%, para mitigar que el desbalance de clases afecte el entrenamiento. 
+La red entrenada recibe una imagen de 112 $\times$ 112, y se compone por 4 bloques convolucionales secuenciales y 2 capas densamente conectadas. Para agilizar el entrenamiento y evitar entrenar en información redundante, para cada video, cada 3 imágenes se agarraba una que perteneciera a la clase bostezo, y cada 15 imágenes se agarraba una que perteneciera a la clase normal (en caso de pertenecer a alguna de dichas clases). Se computaron pesos de clases con el método de pesos inversos de clase. Además, durante el entrenamiento se monitoreó el promedio macro del F1-score, a un umbral de decisión de 50\%, para mitigar que el desbalance de clases afecte el entrenamiento. 
 
 % bien se puede quitar esto! En dado caso, decidir si se quiere describir en prosa los dropouts variantes, y así
 % \begin{table}[h!]
@@ -189,9 +183,7 @@ La constante $K_{\mathrm{pitch}}$, junto con el resto del planteamiento del mode
 
 
 \subsection{Detección de distracción}
-Para el entrenamiento de modelos se utilizó el conjunto de datos DMD, específicamente las dos anotaciones relacionadas a la mira del conductor, {\it{looking\_road y not\_looking\_road}}. Con el objetivo de determinar que tan compleja tiene que ser la técnica de predicción, se entrenaron diferentes arquitecturas y técnica para comparar resultados y tiempo de procesamiento. Se propone la LightGazeCNN, una CNN (Convolutional Neural Network) de solo 4 capas ocultas, buscando eficiencia computacional. También se entrenaron la MobileNetV3 y ResNet18. Después se realizó optimización de hiperparámetros para la LightGazeCNN y ResNet18. Finalmente, buscando aún más complejidad, se entrenó una C-LSTM que utiliza la ResNet18 para la sección convolucional y cuenta con 2 capas LSTM (Long Short-Term Memory). 
-
-Para el sistema de detección en tiempo real, se estableció que para enviar una alarma de distracción, el predictor debe detectar estado de distracción durante 10 frames consecutivos durante 2 segundos, de acuerdo a lo establecido por la NHTSA \cite{nhtsa2012_distraction_guidelines}.
+Para el entrenamiento de modelos se utilizó el conjunto de datos DMD, específicamente las dos anotaciones relacionadas a la mira del conductor, {\it{looking\_road y not\_looking\_road}}. Con el objetivo de determinar que tan compleja tiene que ser la técnica de predicción, se entrenaron diferentes arquitecturas y técnica para comparar resultados y tiempo de procesamiento. Se propone la LightGazeCNN, una CNN (Convolutional Neural Network) de solo 4 capas ocultas, buscando eficiencia computacional. También se entrenaron la MobileNetV3 y ResNet18. Después se realizó optimización de hiperparámetros para la LightGazeCNN y ResNet18. Finalmente, buscando aún más complejidad, se entrenó una C-LSTM que utiliza la ResNet18 para la sección convolucional y cuenta con 2 capas LSTM (Long Short-Term Memory). Para el sistema de detección en tiempo real, se siguio la regla de 2 segundos establecida en \cite{nhtsa2012_distraction_guidelines}.
 
 Tras resultados iniciales, se implementó un traslado de lenguaje de Python a C++, buscando tiempos de inferencia mucho menores gracias a la compilación de C++. Este proceso se realizó solo para la C-LSTM, y se utilizó el formato ONNX para poder utilizar el modelo en C++.
 \subsection{Implementación en tiempo real}
@@ -205,7 +197,7 @@ Finalmente, se añade una IMU MPU-6050 para agregar la capacidad de medir aceler
 
 Se añadió la capacidad de enviar mensajes de notificación a algún contacto celular a través de la plataforma Telegram. Se utiliza un bot que al usar una API es capaz de enviar mensajes a un destinatario, una vez teniendo su ID. 
 
-El sistema de alarma fue diseñado de manera especial con un coordinador de alertas que da prioridad a las alertas de somnolencia sobre las de distracción. La alarma de somnolencia fue diseñada con sonidos con aumento en decibeles a lo largo del tiempo para llamar la atención del conductor más fácilmente.
+El sistema de alarma fue diseñado de manera especial con un coordinador de alertas que da prioridad a las alertas de somnolencia sobre las de distracción.
 
 Respecto al funcionamiento del algoritmo, al combinar todas las tareas mencionadas, se siguió una estructura modular. 
 
@@ -451,7 +443,7 @@ Se puede ver que los promedios no distan mucho uno del otro. En nuestro caso se 
 El código final desarrollado en esta investigación se encuentra en el repositorio de GitHub a continuación:
 
 \begin{center}
-\resizebox{\columnwidth}{!}{\href{https://github.com/BernardoSD538/Sistema-de-deteccion-de-distraccion-y-somnolencia-al-volante}{\nolinkurl{https://github.com/BernardoSD538/Sistema-de-deteccion-de-distraccion-y-somnolencia-al-volante}}}
+\url{https://github.com/BernardoSD538/Sistema-de-deteccion-de-distraccion-y-somnolencia-al-volante}
 \end{center}
 }
 
