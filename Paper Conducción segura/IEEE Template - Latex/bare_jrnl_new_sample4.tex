@@ -100,16 +100,11 @@ Finalmente, al tener el programa listo, se realizaron diversas pruebas de su ren
 
 \subsection{Detección de bostezo}
 
-De acuerdo con estado del arte, la detección de bostezo puede seguir un procedimiento similar al del cálculo de la duración del parpadeo, con la única diferencia de utilizar el MAR en vez de EAR, evaluando que el MAR exceda el valor de 0.5 \cite{ref19}. El cálculo del MAR se aprecia en la ecuación \ref{eq:MAR_EQ}. En implementación en tiempo real implicaría además validar que se exceda ese valor durante, mínimo, un tiempo determinado. Estudios nos muestran que este tiempo puede variar \cite{ref20}.
+Se intentó detectar bostezos para cada imagen cuyo MAR (Mouth Aspect Ratio) exceda el valor de 0.5 \cite{ref19}. En implementación en tiempo real implicaría además validar que se exceda ese valor durante, mínimo, un tiempo determinado. Estudios nos muestran que este tiempo puede variar \cite{ref20}. 
 
-\begin{equation}
-\mathrm{MAR} = \frac{|\mathrm{P}_{50} - \mathrm{P}_{58}| + |\mathrm{P}_{51} - \mathrm{P}_{57}| + |\mathrm{P}_{52} - \mathrm{P}_{56}|}{3|\mathrm{P}_{48} - \mathrm{P}_{54}|}
-\label{eq:MAR_EQ}
-\end{equation}
+Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{ref21}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{ref22}. Con un LLM se consolidaron las anotaciones de YawDD+ para agiilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.   
 
-Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{ref21}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{ref22}. Con un LLM se consolidaron las anotaciones de YawDD+ para agiilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.
-
-Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión. Se identificó que la causa raíz era que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
+Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión, debido a que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
 
 La red entrenada recibe una imagen de 112 $\times$ 112, y se compone por 4 bloques convolucionales secuenciales y 2 capas densamente conectadas. Para el entrenamiento, se reutilizó el conjunto de experimentación anterior para tener conjuntos de entrenamiento (50\%), validación (25\%), y prueba (25\%). Para agilizar el entrenamiento y evitar entrenar en información redundante, para cada video, cada 3 imágenes se agarraba una que perteneciera a la clase bostezo, y cada 15 imágenes se agarraba una que perteneciera a la clase normal (en caso de pertenecer a alguna de dichas clases). Se computaron pesos de clases con el método de pesos inversos de clase. Además, durante el entrenamiento se monitoreó el promedio macro del F1-score, a un umbral de decisión de 50\%, para mitigar que el desbalance de clases afecte el entrenamiento. 
 
