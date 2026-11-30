@@ -110,39 +110,37 @@ Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre a
 
 Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión. Se identificó que la causa raíz era que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
 
-La red entrenada se compone por 4 bloques convolucionales secuenciales y 2 capas densamente conectadas. Cada bloque convolucional sigue la misma estructura base de cinco etapas: 1) Convolución 2D (Filtros de $3\times3$ con \textit{padding} tipo \textit{same} y sin sesgo), 2) Dropout, 3) Activación con \textit{Leaky ReLU}, 4) Batch Normalization, 5) Max Pooling con una ventana de $2\times2$.
+La red entrenada recibe una imagen de 112 $\times$ 112, y se compone por 4 bloques convolucionales secuenciales y 2 capas densamente conectadas. Para el entrenamiento, se reutilizó el conjunto de experimentación anterior para tener conjuntos de entrenamiento (50\%), validación (25\%), y prueba (25\%). Para agilizar el entrenamiento y evitar entrenar en información redundante, para cada video, cada 3 imágenes se agarraba una que perteneciera a la clase bostezo, y cada 15 imágenes se agarraba una que perteneciera a la clase normal (en caso de pertenecer a alguna de dichas clases). Se computaron pesos de clases con el método de pesos inversos de clase. Además, durante el entrenamiento se monitoreó el promedio macro del F1-score, a un umbral de decisión de 50\%, para mitigar que el desbalance de clases afecte el entrenamiento. 
 
 % bien se puede quitar esto! En dado caso, decidir si se quiere describir en prosa los dropouts variantes, y así
-\begin{table}[h!]
-    \centering
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{llr}
-        \hline
-        \textbf{Bloques / Capas} & \textbf{Configuración} & \textbf{Parámetros} \\
-        \hline
-        Entrada & Imagen RGB $112 \times 112$ & 0 \\
-        \hline
-        Conv. 1 & 32 filtros, Drop. 40\% & 992 \\
-        Conv. 2 & 64 filtros, Drop. 40\% & 18,688 \\
-        Conv. 3 & 128 filtros, Drop. 20\% & 74,240 \\
-        Conv. 4 & 256 filtros, Drop. 10\% & 295,936 \\
-        \hline
-        Global Avg. Pool & - & 0 \\
-        Densa 1 & 128 neuronas, Drop. 50\% & 33,408 \\
-        Densa 2 & 64 neuronas, Drop. 50\% & 8,256 \\
-        Salida & - & 65 \\
-        \hline
-        \multicolumn{2}{r}{Parámetros entrenables:} & 430,369 \\
-        \hline
-        \multicolumn{2}{r}{\textbf{Cantidad total de parámetros:}} & \textbf{431,585} \\
-        \hline
-    \end{tabular}
-    \caption{Arquitectura de CNN para detección de bostezo.}
-    \label{tab:tabla CNN yawning}
-\end{table}
-
-Para el entrenamiento, se reutilizó el conjunto de experimentación anterior para tener conjuntos de entrenamiento (50\%), validación (25\%), y prueba (25\%). Para agilizar el entrenamiento y evitar entrenar en información redundante, para cada video, cada 3 imágenes se agarraba una que perteneciera a la clase bostezo, y cada 15 imágenes se agarraba una que perteneciera a la clase normal (en caso de pertenecer a alguna de dichas clases). Se computaron pesos de clases con el método de pesos inversos de clase. Además, durante el entrenamiento se monitoreó el promedio macro del F1-score, a un umbral de decisión de 50\%, para mitigar que el desbalance de clases afecte el entrenamiento. 
+% \begin{table}[h!]
+%     \centering
+%     \small
+%     \renewcommand{\arraystretch}{1.2}
+%     \begin{tabular}{llr}
+%         \hline
+%         \textbf{Bloques / Capas} & \textbf{Configuración} & \textbf{Parámetros} \\
+%         \hline
+%         Entrada & Imagen RGB $112 \times 112$ & 0 \\
+%         \hline
+%         Conv. 1 & 32 filtros, Drop. 40\% & 992 \\
+%         Conv. 2 & 64 filtros, Drop. 40\% & 18,688 \\
+%         Conv. 3 & 128 filtros, Drop. 20\% & 74,240 \\
+%         Conv. 4 & 256 filtros, Drop. 10\% & 295,936 \\
+%         \hline
+%         Global Avg. Pool & - & 0 \\
+%         Densa 1 & 128 neuronas, Drop. 50\% & 33,408 \\
+%         Densa 2 & 64 neuronas, Drop. 50\% & 8,256 \\
+%         Salida & - & 65 \\
+%         \hline
+%         \multicolumn{2}{r}{Parámetros entrenables:} & 430,369 \\
+%         \hline
+%         \multicolumn{2}{r}{\textbf{Cantidad total de parámetros:}} & \textbf{431,585} \\
+%         \hline
+%     \end{tabular}
+%     \caption{Arquitectura de CNN para detección de bostezo.}
+%     \label{tab:tabla CNN yawning}
+% \end{table}
 
 \subsection{Estimación de ángulo de cabeceo}
 
