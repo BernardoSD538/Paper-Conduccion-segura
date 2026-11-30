@@ -73,10 +73,6 @@ El uso de redes neuronales convolucionales para clasificación y detección de d
 
 \cite{ref12} establece que una distracción de conductor se define cuando este no preste atención por más de 2 segundos, por lo que se puede utilizar esta métrica como base para definir la detección de distracción
 
-\subsection{Implementación en tiempo real}
-El {\it{threading}} es una práctica en la programación de algoritmos en tiempo real que divide tareas de un programa en grupos con el objetivo de ejecutar dichos grupos de manera simultánea \cite{ref13}. Esta herramienta ayuda mucho a crear algoritmos más rápidos y sin cuellos de botella, por lo que es relevante para esta investigación. 
-
-El uso del lenguaje de programación C++ trae beneficios en velocidad debido a sus capacidades de compilación, a diferencia del lenguaje mas comunmente utilizado en la literatura, Python. \cite{ref14} prueba que en el procesamiento de datos, C++ se mantiene más eficiente que Python, por lo que la transferencia a este lenguaje trae beneficios grandes al tratarse de algoritmos en tiempo real. 
 \section{Metodología}
 \subsection{Cálculo de duración de parpadeo y PERCLOS}
 Dentro de esta investigación, para la detección de parpadeos y el cálculo de su duración y el PERCLOS se decidió utilizar el detector de 68 puntos de Dlib. Este detector captura 68 puntos distintos en el rostro de un usuario, otorgando información de su posición, para poder así utilizarlos en cualquier tipo de implementación. La forma en la que se ubican los puntos en el rostro de una persona se puede visualizar en la figura \ref{fig:68puntos}.
@@ -209,7 +205,7 @@ Se añadió la capacidad de enviar mensajes de notificación a algún contacto c
 El sistema de alarma fue diseñado de manera especial con un coordinador de alertas que da prioridad a las alertas de somnolencia sobre las de distracción. La alarma de somnolencia fue diseñada con sonidos con aumento en decibeles a lo largo del tiempo para llamar la atención del conductor más fácilmente.
 Respecto al funcionamiento del algoritmo, al combinar todas las tareas mencionadas, se siguió una estructura modular. 
 
-Tras pruebas iniciales, el código se presento muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardades del algoritmo. Adicionalmente, se traslado la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
+Tras pruebas iniciales, el código se presento muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardades del algoritmo \cite{ref13}. Adicionalmente, se traslado la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
 
 El funcionamiento general del sistema se muestra en la Figura \ref{fig:programa_completo}, donde se puede apreciar las diferentes tareas y secciones del algoritmo, así como las secciones que se mantienen secuenciales. 
 
@@ -323,6 +319,8 @@ El método de alimentación propuesto no funciono como se esperaba. Este no fue 
 
 Respecto a la versión final del algoritmo, se considera que funciona correctamente, pues este alcanza un minimo de 13 FPS, lo suficiente para tener un funcionamiento suave y eficaz en tiempo real. La implementación de {\it{threading}} y el uso del lenugaje C++ fue clave para obtener estos resultados. Por otro lado, los resultados del código en Python dejan claro que una versión modular sin ningun tipo de optimización no puede ser implementada en una Raspberry Pi 5B, pues funcionó solo a 7.7 FPS y presentó {\it{lag}} al usarse en tiempo real.
 
+\section{Conclusión}
+Con resultados finales que tienen un algoritmo funcional en tiempo real a un minimo de 13 FPS, se concluye que la posibilidad de implementar un sistema de detección de somnolencia y distracción en tiempo es completamente lograbre, aunque es necesario implementar mejoras de procesamiento. Loa algoritmos presentan métricas relevates del 90\% para arriba, lo que demuestra que la detección de distracción y somnolnecia es posible con visión computacional e inteligencia artifical.  
 \section*{Acknowledgments}
 This should be a simple paragraph before the References to thank those individuals and institutions who have supported your work on this article.
 
