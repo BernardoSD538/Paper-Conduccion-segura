@@ -101,9 +101,7 @@ Finalmente, al tener el programa listo, se realizaron diversas pruebas de su ren
 
 \subsection{Detección de bostezo}
 
-Se intentó detectar bostezos para cada imagen cuyo MAR (Mouth Aspect Ratio) exceda el valor de 0.5 \cite{albadawi2023_visual_drowsiness}. En implementación en tiempo real implicaría además validar que se exceda ese valor durante, mínimo, un tiempo determinado. Estudios nos muestran que este tiempo puede variar \cite{provine1986_yawning}. 
-
-Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{abtahi2020_yawdd}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{mujtaba2025_yawdd_plus}. Con un LLM se consolidaron las anotaciones de YawDD+ para agiilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.   
+Se intentó detectar episodios de bostezos para cada imagen cuyo MAR exceda el valor de 0.5 \cite{albadawi2023_visual_drowsiness} durante, mínimo, un tiempo determinado; estudios nos muestran que este tiempo puede variar \cite{provine1986_yawning}. Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{abtahi2020_yawdd}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{mujtaba2025_yawdd_plus}. Con un LLM se consolidaron las anotaciones de YawDD+ para agilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.   
 
 Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión, debido a que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
 
@@ -146,12 +144,8 @@ Mientras que en el estado del arte se aprecia un enfoque en estimar la pose comp
 \begin{equation}
 \mathrm{E}_{\mathrm{mid}} = \frac{\mathrm{P}_{36} + \mathrm{P}_{45}}{2}
 \end{equation}
-\begin{equation}
-\vect{d}_e = \mathrm{P}_{45} - \mathrm{P}_{36}
-\label{eq:e_mid_d_e}
-\end{equation}
 
-Se computa el vector unitario de $\vect{d}_e$, y se rota $90^\circ$ para obtener un vector unitario perpendicular $\hat{\mathbf{d}}_e^\perp$ colineal al segmento nariz-mentón ($\mathrm{P}_{8} - \mathrm{P}_{33}$). Para medir qué tanto avanzan los segmentos ojo-nariz ($\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}$) y nariz-mentón a lo largo de la dirección vertical del rostro, se calcula la proyección escalar de dichos vectores con respecto a $\hat{\mathbf{d}}_e^\perp$ y se suma:
+Se obtiene el vector $\vect{d}_e = \mathrm{P}_{45} - \mathrm{P}_{36}$. Se computa su vector unitario, y se rota $90^\circ$ para obtener un vector unitario perpendicular $\hat{\mathbf{d}}_e^\perp$ colineal al segmento nariz-mentón ($\mathrm{P}_{8} - \mathrm{P}_{33}$). Para medir qué tanto avanzan los segmentos ojo-nariz ($\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}$) y nariz-mentón a lo largo de la dirección vertical del rostro, se calcula la proyección escalar de dichos vectores con respecto a $\hat{\mathbf{d}}_e^\perp$:
 
 % Aqui se necesita ver como reintroducir los nombres de las variables. Pero eso pa despues
 \begin{equation}
@@ -160,18 +154,15 @@ d_{\mathrm{top}} = (\mathrm{P}_{33} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mat
 \begin{equation}
 d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{P}_{33}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:d_bottom}    
 \end{equation}
-\begin{equation}
-H_{\mathrm{face}} = d_{\mathrm{top}} + d_{\mathrm{bottom}} = (\mathrm{P}_{8} - \mathrm{E}_{\mathrm{mid}}) \cdot \hat{\mathbf{d}}_e^\perp \label{eq:h_face}    
-\end{equation}
 
-Con ello se computa la siguiente proporción para el fotograma actual:
+Y la suma de ellos: $H_{\mathrm{face}} = d_{\mathrm{top}} + d_{\mathrm{bottom}}$. Con ello se computa la siguiente proporción para el fotograma actual:
 
 \begin{equation}
 \rho = \frac{d_{\mathrm{top}}}{H_{\mathrm{face}}} = \frac{d_{\mathrm{top}}}{d_{\mathrm{top}} + d_{\mathrm{bottom}}}
 \label{eq:rho}
 \end{equation}
 
-Y junto con el valor de $\rho_0$ obtenido durante la calibración se estima el ángulo de cabeceo $\mathrm{pitch}$:
+Y junto con el valor de $\rho_0$ obtenido durante la calibración se estima el ángulo de cabeceo $\phi$:
 
 \begin{equation}
 \phi_{\mathrm{pitch}} = \arctan\!\left(\frac{\rho_0 - \rho}{K_{\mathrm{pitch}}}\right) \cdot \frac{180^\circ}{\pi}
@@ -305,9 +296,9 @@ La Tabla \ref{tab:modul} muestra los tiempos de latencia promedio obtenidos en l
 \section{Discusión y trabajo futuro}
 Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit{DMD}, se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
 
-Es posible evaluar detección de episodios de bostezo con YawDD, pero es importante conocer 1) qué tan cortos se llegan a anotar en YawDD+, y 2) qué episodios pudieran no ser representativos de bostezos reales (en ocasiones parece que se les pidió a los participantes bostezar, pero en pleno bostezo sonreían / se reían), a fin de que los episodios considerados concuerden con el tipo de episodios que se buscan detectar. 
+% Es posible evaluar detección de episodios de bostezo con YawDD, pero es importante conocer 1) qué tan cortos se llegan a anotar en YawDD+, y 2) qué episodios pudieran no ser representativos de bostezos reales (en ocasiones parece que se les pidió a los participantes bostezar, pero en pleno bostezo sonreían / se reían), a fin de que los episodios considerados concuerden con el tipo de episodios que se buscan detectar. 
 
-En cuanto al rendimiento de la CNN de detección de bostezo, parece ser que es cuando la cámara está directamente en frente de la persona que la CNN clasifica con probabilidades arriba de nuestro umbral de 80\%, pero cuando se posiciona la cámara un poco más arriba y hacia un lado (cerca del espejo retrovisor), empiezan a haber más falsos negativos porque las probabilidades no cruzan ese umbral. Considerando que esta orientación problemática es la \textit{más presente} en YawDD, se sugiere realizar aumento de datos antes del entrenamiento para robustecer la red neuronal.
+Si bien la CNN de detección de bostezo obtuvo una exactitud y precisión mayor al 90\%, la exhaustividad fue de 82.56\%. Ésta última era la métrica objetivo. Parece relacionarse con lo siguiente: cuando la cámara está directamente en frente de la persona que la CNN clasifica con probabilidades arriba de nuestro umbral de 80\%, pero cuando se posiciona la cámara un poco más arriba y hacia un lado (cerca del espejo retrovisor), empiezan a haber más falsos negativos porque las probabilidades no superan ese umbral. Considerando que esta orientación problemática es la \textit{más presente} en YawDD, se sugiere evitar descartar cualquier imagen de bostezo durante el entrenamiento, y además realizar aumento de datos antes del entrenamiento para robustecer la red neuronal. Aun así, al ser mayor a 75\%, la exhaustividad es más cercana al comportamiento de un predictor perfecto que al de un predictor aleatorio, y su alta precisión evita muchas falsas alarmas. 
 
 Estimar el cabeceo, en lugar de la pose completa de la cabeza, nos permitió tener más espacio libre para otras tareas del sistema, y facilitó la posibilidad de hacer calibración sin intervención manual del usuario. Otra ventaja del método es que es posible utilizar diferentes predictores de características faciales mientras estimen las usadas en el método. Los resultados muestran que es competitivo con otras investigaciones publicadas. Asimismo, muestran uno de los beneficios del desarrollo agéntico: no solamente reducir el tiempo de desarrollo, sino también poder integrar conceptos actuales en la literatura para proponer soluciones, y que éstas se puedan inspeccionar, evaluar, y mejorar en el futuro. % Trabajo futuro puede involucrar considerar la distacia horizontal entre los puntos c y e, y hacer un desarrollo trigonométrico más preciso con ayuda de más datos antropométricos, y evaluar la mejora en exactitud resultante. 
 
