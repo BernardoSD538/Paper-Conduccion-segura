@@ -14,7 +14,7 @@
 \hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
 % updated with editorial comments 8/9/2021
 \newcommand{\vect}[1]{\ensuremath{\mathbf{#1}}}
-\renewcommand{\appendixname}{Anexos}
+\renewcommand{\appendixname}{Anexo}
 
 \begin{document}
 
@@ -46,11 +46,11 @@ Drowsiness, distraction, road safety
 
 % Aquí falta ref para lo de smono y distraccion
 \section{Introducción}
-\IEEEPARstart{L}{os} accidentes viales son el primer lugar en causa de muerte entre las edades de 5 a 29 años, y el doceavo lugar en causa de muerte a lo largo de todas las edades, afirma la Organización Mundial de la Salud \cite{ref1}. Entre los factores de riesgo para este tipo de accidentes se encuentran conductores en estados de somnolencia y distracción. 
+\IEEEPARstart{L}{os} accidentes viales son el primer lugar en causa de muerte entre las edades de 5 a 29 años, y el doceavo lugar en causa de muerte a lo largo de todas las edades, afirma la Organización Mundial de la Salud \cite{oms_road_traffic}. Entre los factores de riesgo para este tipo de accidentes se encuentran conductores en estados de somnolencia y distracción. 
 
 Gracias al avance tecnológico, existe la posibilidad de monitorear a un conductor y determinar si presenta un estado de somnolencia o distracción a través de métodos de visión computacional e inteligencia artificial. 
 
-Existe literatura que demuestra que es posible realizar esta tarea utilizando distintas métricas del rostro, fisiológicas, o del vehículo para determinar si un conductor está somnoliento o distraído. Los resultados de estas investigaciones son positivos, con algoritmos que pueden predecir con una exactitud de hasta 99\% \cite{ref2}. 
+Existe literatura que demuestra que es posible realizar esta tarea utilizando distintas métricas del rostro, fisiológicas, o del vehículo para determinar si un conductor está somnoliento o distraído. Los resultados de estas investigaciones son positivos, con algoritmos que pueden predecir con una exactitud de hasta 99\% \cite{shaik2023_drowsiness_review}. 
 
 Esta investigación busca implementar un sistema en tiempo real implementado en una Raspberry Pi 5B que utilice visión computacional y modelos de inteligencia artificial para ser capaz de detectar tanto la somnolencia como la distracción del conductor, con el objetivo de reducir las muertes por accidentes viales al ofrecer una opción de monitoreo confiable y ligera, accesible para todo el público. 
 
@@ -58,22 +58,22 @@ Esta investigación busca implementar un sistema en tiempo real implementado en 
 \subsection{Detección de somnolenica}
 La detección de somnolencia se divide en dos áreas principales, y estas se relacionan con la manera en la que se mide la somnolencia, siendo estas objetivas y subjetivas. 
 
-Las mediciones subjetivas se obtienen mediante métricas que el mismo sujeto de prueba llena, es decir, la persona misma establece que tan dormido se siente. Estas métricas incluyen la Karolinska Sleepiness Sclae (KSS), una de las escalas más comúnmente utilizada en el estado del arte. Para este tipo de medición, las redes neuronales suelen ser el método de clasificación más utilizado, gracias a que las escalas presentan facilidad para ser clasificadas \cite{ref3}.
+Las mediciones subjetivas se obtienen mediante métricas que el mismo sujeto de prueba llena, es decir, la persona misma establece que tan dormido se siente. Estas métricas incluyen la Karolinska Sleepiness Sclae (KSS), una de las escalas más comúnmente utilizada en el estado del arte. Para este tipo de medición, las redes neuronales suelen ser el método de clasificación más utilizado, gracias a que las escalas presentan facilidad para ser clasificadas \cite{hassan2026_dms_survey}.
 
-Por otro lado, las mediciones objetivas se obtiene a través de la observación de indicadores fisiológicos y de comportamiento, así como mediciones relacionadas al vehículo \cite{ref3}. En esta investigación se utilizan las métricas de comportamiento, así que se dará enfoque a estas.
+Por otro lado, las mediciones objetivas se obtiene a través de la observación de indicadores fisiológicos y de comportamiento, así como mediciones relacionadas al vehículo \cite{hassan2026_dms_survey}. En esta investigación se utilizan las métricas de comportamiento, así que se dará enfoque a estas.
 
-El PERCLOS (Percentage of Eye Closure) es la métrica más mencionada en el estado del arte. Esta mide el tiempo en el cual el ojo permanece al menos 80\% cerrado dentro de una ventana de tiempo específica, como un minuto o treinta segundos. Para la medición del PERCLOS suelen utilizarse algoritmos de procesamiento de imagen. Con librerias como Dlib y OpenCV, un programa puede detectar el rostro del conductor en una imagen y obetener métricas relacionadas al mismo, como lo son el EAR (Eye Aspect Ratio) y MAR (Mouth Aspect Ratio) usando un mapeo de 68 puntos del rostro que contiene la librería Dlib \cite{ref4}. Las conclusiones de \cite{ref5} llevan a conclusiones de que el PERCLOS es una métrica relevante al compararla con métricas fisiológicas, las más objetivas, por lo que el PERCLOS es una métrica del rostro confiable. 
+El PERCLOS (Percentage of Eye Closure) es la métrica más mencionada en el estado del arte. Esta mide el tiempo en el cual el ojo permanece al menos 80\% cerrado dentro de una ventana de tiempo específica, como un minuto o treinta segundos. Para la medición del PERCLOS suelen utilizarse algoritmos de procesamiento de imagen. Con librerias como Dlib y OpenCV, un programa puede detectar el rostro del conductor en una imagen y obetener métricas relacionadas al mismo, como lo son el EAR (Eye Aspect Ratio) y MAR (Mouth Aspect Ratio) usando un mapeo de 68 puntos del rostro que contiene la librería Dlib \cite{minhas2024_visual_eeg}. Las conclusiones de \cite{wierwille1994_perclos} llevan a conclusiones de que el PERCLOS es una métrica relevante al compararla con métricas fisiológicas, las más objetivas, por lo que el PERCLOS es una métrica del rostro confiable. 
 
-La duración de parpadeo es también una métrica muy utilizada en la literatura, gracias a que esta establecido en \cite{ref6} que un parpadeo donde el ojo permanece cerrado 500ms es un microsueño, por lo que es fácil establecer somnolencia con esta métrica. Además, esta se puede medir utilizando EAR, lo que facilita el uso conjunto de PERCLOS y duración de parpadeo.
+La duración de parpadeo es también una métrica muy utilizada en la literatura, gracias a que esta establecido en \cite{schleicher2008_blinks} que un parpadeo donde el ojo permanece cerrado 500ms es un microsueño, por lo que es fácil establecer somnolencia con esta métrica. Además, esta se puede medir utilizando EAR, lo que facilita el uso conjunto de PERCLOS y duración de parpadeo.
 
-Exsiten métricas de comportamiento que se utilizan como secundarias, debido a que investigaciones revelan que no son tan confiables como el PERCLOS o la duración de parpadeo. El bostezo es una de estas, y puede ser detectado utilizando el anteriormente mencionado MAR. \cite{ref7} establece que es posible discernir cuales son los valores de MAR que indican bostezo, diferenciando con las ocasiones en las que el conductor habla o canta. \cite{8} determina que un bostezo dura, en promedio, de 4 a 6 segundos, lo cuál puede utilizarse como referencia para definición de detección de bostezo. 
+Exsiten métricas de comportamiento que se utilizan como secundarias, debido a que investigaciones revelan que no son tan confiables como el PERCLOS o la duración de parpadeo. El bostezo es una de estas, y puede ser detectado utilizando el anteriormente mencionado MAR. \cite{deng2019_facial_features} establece que es posible discernir cuales son los valores de MAR que indican bostezo, diferenciando con las ocasiones en las que el conductor habla o canta. \cite{albadawi2023_visual_drowsiness} determina que un bostezo dura, en promedio, de 4 a 6 segundos, lo cuál puede utilizarse como referencia para definición de detección de bostezo. 
 
-La pose de cabeza es otra de las métricas secundarias en la literatura. Esta métrica no esta tan cubierta como las anteriores, aunque existen propuestas que estiman coordenadas 3D de una imagen 2D para obtener la pose y determinar si el conductor esta cabeceando, comportamiento relacionado a la somnolencia \cite{ref9}.
+La pose de cabeza es otra de las métricas secundarias en la literatura. Esta métrica no esta tan cubierta como las anteriores, aunque existen propuestas que estiman coordenadas 3D de una imagen 2D para obtener la pose y determinar si el conductor esta cabeceando, comportamiento relacionado a la somnolencia \cite{choi2014_head_pose}.
 
 \subsection{Detección de distracción}
-El uso de redes neuronales convolucionales para clasificación y detección de distracción está bien documentado en el estado del arte. Existen ya múltiples conjuntos de datos diseñados para entrenar modelos que cumplan con esta tarea. AUC DDD, State-Farm y Driver Monitoring Dataset son algunas de las más mencionadas. En la literatura se consiguen tecnicas de inteligencia artifical que consiguen exactitudes con rangos de 95\% \cite{ref10} a 99.91\% \cite{ref11}.
+El uso de redes neuronales convolucionales para clasificación y detección de distracción está bien documentado en el estado del arte. Existen ya múltiples conjuntos de datos diseñados para entrenar modelos que cumplan con esta tarea. AUC DDD, State-Farm y Driver Monitoring Dataset son algunas de las más mencionadas. En la literatura se consiguen tecnicas de inteligencia artifical que consiguen exactitudes con rangos de 95\% \cite{majdi_drivenet_distraction} a 99.91\% \cite{tang2024_cnn_transformer}.
 
-\cite{ref12} establece que una distracción de conductor se define cuando este no preste atención por más de 2 segundos, por lo que se puede utilizar esta métrica como base para definir la detección de distracción
+\cite{nhtsa2012_distraction_guidelines} establece que una distracción de conductor se define cuando este no preste atención por más de 2 segundos, por lo que se puede utilizar esta métrica como base para definir la detección de distracción
 
 \section{Metodología}
 \subsection{Cálculo de duración de parpadeo y PERCLOS}
@@ -101,9 +101,9 @@ Finalmente, al tener el programa listo, se realizaron diversas pruebas de su ren
 
 \subsection{Detección de bostezo}
 
-Se intentó detectar bostezos para cada imagen cuyo MAR (Mouth Aspect Ratio) exceda el valor de 0.5 \cite{ref19}. En implementación en tiempo real implicaría además validar que se exceda ese valor durante, mínimo, un tiempo determinado. Estudios nos muestran que este tiempo puede variar \cite{ref20}. 
+Se intentó detectar bostezos para cada imagen cuyo MAR (Mouth Aspect Ratio) exceda el valor de 0.5 \cite{albadawi2023_visual_drowsiness}. En implementación en tiempo real implicaría además validar que se exceda ese valor durante, mínimo, un tiempo determinado. Estudios nos muestran que este tiempo puede variar \cite{provine1986_yawning}. 
 
-Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{ref21}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{ref22}. Con un LLM se consolidaron las anotaciones de YawDD+ para agiilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.   
+Para el análisis de la detección de bostezo en nuestro algoritmo, se recurre al conjunto de datos de YawDD \cite{abtahi2020_yawdd}. Éste no tiene anotaciones para cada imagen que compone sus videos, por lo que se utilizaron las anotaciones de YawDD+ \cite{mujtaba2025_yawdd_plus}. Con un LLM se consolidaron las anotaciones de YawDD+ para agiilizar operaciones de lectura/escritura, y se asociaron videos a conjuntos de datos virtuales (archivos JSON con \textit{paths} de los videos) de experimentación y prueba.   
 
 Tras probar el algoritmo con el conjunto de datos de experimentación se observó que tenía muy poca exhaustividad, a pesar de tener alta precisión, debido a que Dlib en muchas ocasiones no detectaba el rostro en las imágenes, y por tanto no detectaba muchos bostezos verdaderos. Por tanto, se optó por entrenar CNNs. 
 
@@ -179,13 +179,13 @@ Y junto con el valor de $\rho_0$ obtenido durante la calibración se estima el �
 \end{equation}
 
 % REF AL APENDICE
-La constante $K_{\mathrm{pitch}}$, junto con el resto del planteamiento del modelo matemático utilizado para esta estimación, se encuentran en el Anexo.
+La constante $K_{\mathrm{pitch}}$, junto con el resto del planteamiento del modelo matemático utilizado para esta estimación, se encuentran en el Anexo B.
 
 
 \subsection{Detección de distracción}
 Para el entrenamiento de modelos se utilizó el conjunto de datos DMD, específicamente las dos anotaciones relacionadas a la mira del conductor, {\it{looking\_road y not\_looking\_road}}. Con el objetivo de determinar que tan compleja tiene que ser la técnica de predicción, se entrenaron diferentes arquitecturas y técnica para comparar resultados y tiempo de procesamiento. Se propone la LightGazeCNN, una CNN (Convolutional Neural Network) de solo 4 capas ocultas, buscando eficiencia computacional. También se entrenaron la MobileNetV3 y ResNet18. Después se realizó optimización de hiperparámetros para la LightGazeCNN y ResNet18. Finalmente, buscando aún más complejidad, se entreno una C-LSTM que utiliza la ResNet18 para la sección convolucional y cuenta con 2 capas LSTM (Long Short-Term Memory). 
 
-Para el sistema de detección en tiempo real, se establecio que para enviar una alarma de distracción, el predictor debe detectar estado de distracción durante 10 frames consecutivos durante 2 segundos, de acuerdo a lo establecido por la NHTSA \cite{ref12}.
+Para el sistema de detección en tiempo real, se establecio que para enviar una alarma de distracción, el predictor debe detectar estado de distracción durante 10 frames consecutivos durante 2 segundos, de acuerdo a lo establecido por la NHTSA \cite{nhtsa2012_distraction_guidelines}.
 
 Tras resultados iniciales, se implemento un traslado de lenguaje de Python a C++, buscando tiempos de inferencia mucho menores gracias a la compilación de C++. Este proceso se realizó solo para la C-LSTM, y se utilizó el formato ONNX para poder utilizar el modelo en C++.
 \subsection{Implementación en tiempo real}
@@ -203,7 +203,7 @@ El sistema de alarma fue diseñado de manera especial con un coordinador de aler
 
 Respecto al funcionamiento del algoritmo, al combinar todas las tareas mencionadas, se siguió una estructura modular. 
 
-Tras pruebas iniciales, el código se presento muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardades del algoritmo \cite{ref13}. Adicionalmente, se traslado la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
+Tras pruebas iniciales, el código se presento muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardades del algoritmo \cite{alsudani2024_multithreading}. Adicionalmente, se traslado la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
 
 El funcionamiento general del sistema se muestra en la Figura \ref{fig:programa_completo}, donde se puede apreciar las diferentes tareas y secciones del algoritmo, así como las secciones que se mantienen secuenciales. 
 
@@ -322,14 +322,44 @@ Con resultados finales que tienen un algoritmo funcional en tiempo real a un min
 \section*{Agradecimientos}
 Por su gran apoyo en el desarrollo de esta investigación, le damos un breve agradecimiento al Dr. Antonio Martínez Torteya.
 
-{\appendix[Modelo matemático para estimación de ángulo de cabeceo]
+{\appendices
+\section{Respecto al uso de IA}
+En este trabajo se utilizaron distintos modelos grandes de lenguaje (LLM) de Google para la realización de tareas en múltiples secciones de la metodología, entre ellos Gemini: 3.8 Flash, 4 Hydrogen, 4 Argon, 4 Carbon, 4 Neon. También se llegó a trabajar con LLMs de Anthropic como Claude Opus 5.5 y Claude Sonnet 5.5. La generación de código tuvo distintos objetivos a lo largo del proyecto: 
+
+\begin{enumerate}
+    \item Acelerar la implementación y validación de lógica de detección de rostro, duración de parpadeo, detección de PERCLOS, detección de bostezo, y detección de distracción.
+    \item Integrar, modularizar, y migrar los algoritmos de detección a un solo programa en C++, así como implementar técnicas y soluciones necesarias para que el sistema funcionara con el rendimiento y minucias esperadas de un sistema corriendo en tiempo real como el uso de threading.
+    \item Con base en conceptos adquiridos tras una revisión de literatura, y para aprovechar el tiempo disponible para el proyecto, delegar el desarrollo del algoritmo de estimación de cabeceo (de la mano con corrección y validación humana). 
+\end{enumerate}
+
+Asimismo, dado que dichos modelos participaron directamente en la implementación de los puntos 2 y 3 mencionados anteriormente, resultó natural apoyarse también en ellos para redactar las secciones de esta tesis que documentaran su desarrollo.
+
+
+\section{Modelo matemático para estimación de ángulo de cabeceo}
+
+Consideremos la Figura \ref{fig:roll_pitch_yaw_reference} como referencia considerada para describir los 3 ejes de rotación de un objeto 3D: alabeo (roll), cabeceo (pitch), y guiñada (yaw). Si analizamos la proyección 2D del rostro de una persona vemos que si gira su cabeza hacia arriba la distancia vertical entre la punta de la nariz y el mentón aumenta. En cambio, si gira su cabeza hacia abajo, disminuye. Sucede lo mismo con la distancia vertical entre los ojos y la punta de la nariz, de forma inversa. Esto se ve en la Figura \ref{fig:pitch_distances}. Es a través de esto que se puede inferir que es posible usar distancias entre características faciales para determinar el ángulo de cabeceo de la cabeza de un conductor con respecto a su posición neutral: viendo completamente hacia al frente.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{roll_pitch_yaw_reference.png}
+    \caption{Referencia de rotaciones: cabeceo (\textit{pitch}), alabeo (\textit{roll}) y guiñada (\textit{yaw}). Extraída del trabajo de \cite{mounika2022_ear_mar_pose}.}
+    \label{fig:roll_pitch_yaw_reference}
+\end{figure}
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\linewidth]{pitch_distances.png}
+    \caption{Variación de distancias verticales faciales según el cabeceo. Línea azul, verde, y roja, corresponde a la línea horizontal que pasa por los dos ojos, por nariz, y por el mentón, respectivamente. Modificada; extraída del trabajo de \cite{mounika2022_ear_mar_pose}.}
+    \label{fig:pitch_distances}
+\end{figure}
 
 Consideremos el perfil de la cabeza de una persona viendo hacia una cámara de vídeo. Sean $c, e, n$ las ubicaciones de los puntos en 3D asociados a las siguientes características faciales: el mentón, el punto medio entre los ojos, y la punta de la nariz. Cuando el cabeceo $\phi = 0$, sea $Y_e$ y $Y_c$ la distancia vertical entre $e$ y $n$, y la distancia vertical entre $n$ y $c$, respectivamente, en centímetros (Figura \ref{fig:lateral_face_vert_dists}). Representemos ahora la cabeza trazando un eje de referencia justo debajo de $e$, y justo a la izquierda de $n$, cuyo eje horizontal marque la orientación donde el cabeceo $\phi = 0$; sea $Z_n$ la distancia entre el origen y $n$, en centímetros (Figura \ref{fig:nodding_axis1}).
 
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.5\linewidth]{lateral_face_vert_dists.jpg.png}
-    \caption{Vista lateral del rostro de referencia y distancias verticales $Y_e$ y $Y_c$. Anotaciones propias a partir de imagen extraída de \cite{ref15}}
+    \caption{Vista lateral del rostro de referencia y distancias verticales $Y_e$ y $Y_c$. Anotaciones propias a partir de imagen extraída de \cite{oliinyk_vista_lateral}}
     \label{fig:lateral_face_vert_dists}
 \end{figure}
 
@@ -382,27 +412,27 @@ Y despejando para $\phi$ se obtiene la ecuación \ref{eq:theta_deg}. Dado que el
 
 En el caso ideal donde la cabeza permanece completamente derecha, bastaría con restar directamente las coordenadas verticales en la imagen para obtener $d_{\mathrm{top}}$ y $d_{\mathrm{bottom}}$. Sin embargo, al inclinar la cabeza de lado, la línea vertical del rostro deja de coincidir con el eje vertical de la cámara, lo que afecta la medición. Para evitar esto, en lugar de medir sobre el eje vertical de la imagen, se mide a lo largo de la propia línea central vertical del rostro, cómo se describió en la Metodología anteriormente.
 
-Para establecer un valor para $K_{\mathrm{pitch}}$, es necesario hablar de antropometría. Esta área se ocupa de tomar mediciones del cuerpo humano, de sus partes, y de las proporciones que se encuentran en él. Para diversos fines existen estudios que recopilan datos craneofaciales. Uno de los trabajos en cuestión es el de \cite{ref16}, quienes desarrollaron una base de datos antropométrica de la población estadounidense en el 2003. Entre las características que midieron se encuentran la \textit{nose protrusion} y la \textit{menton-sellion length}. 
+Para establecer un valor para $K_{\mathrm{pitch}}$, es necesario hablar de antropometría. Esta área se ocupa de tomar mediciones del cuerpo humano, de sus partes, y de las proporciones que se encuentran en él. Para diversos fines existen estudios que recopilan datos craneofaciales. Uno de los trabajos en cuestión es el de \cite{zhuang2005_anthropometric}, quienes desarrollaron una base de datos antropométrica de la población estadounidense en el 2003. Entre las características que midieron se encuentran la \textit{nose protrusion} y la \textit{menton-sellion length}. 
 
-Esas mediciones son importantes para esta investigación, pues el algoritmo presentado se basa en medidas muy similares a las que se recopilaron en ese estudio. Ellos midieron la \textit{menton-sellion length} como se ve en la Figura \ref{fig:menton-sellion length}. En el modelo matemático propuesto no se considera esa longitud, sino la distancia vertical entre los ojos y el mentón (asumiendo que comparten prácticamente el mismo plano vertical), por lo que esas mediciones son ligeramente más grandes que la longitud de la cara $Y_e + Y_c$. Las alturas promedio del rostro, medidas desde el tope de la cabeza hasta el nivel exterior del ojo (\textit{ectoorbitale}) y hasta el \textit{sellion} en el estudio antropométrico de \cite{ref17}, fueron $11.82\text{ cm}$ frente a $11.20\text{ cm}$ en hombres, y $11.15\text{ cm}$ frente a $10.53\text{ cm}$ en mujeres. Al comparar estas medidas se obtiene que las mediciones desde el \textit{sellion} son aproximadamente $0.62\text{ cm}$ más grandes que la longitud $Y_e + Y_c$ que en este método se define.
+Esas mediciones son importantes para esta investigación, pues el algoritmo presentado se basa en medidas muy similares a las que se recopilaron en ese estudio. Ellos midieron la \textit{menton-sellion length} como se ve en la Figura \ref{fig:menton-sellion length}. En el modelo matemático propuesto no se considera esa longitud, sino la distancia vertical entre los ojos y el mentón (asumiendo que comparten prácticamente el mismo plano vertical), por lo que esas mediciones son ligeramente más grandes que la longitud de la cara $Y_e + Y_c$. Las alturas promedio del rostro, medidas desde el tope de la cabeza hasta el nivel exterior del ojo (\textit{ectoorbitale}) y hasta el \textit{sellion} en el estudio antropométrico de \cite{gordon1989_army_anthropometric}, fueron $11.82\text{ cm}$ frente a $11.20\text{ cm}$ en hombres, y $11.15\text{ cm}$ frente a $10.53\text{ cm}$ en mujeres. Al comparar estas medidas se obtiene que las mediciones desde el \textit{sellion} son aproximadamente $0.62\text{ cm}$ más grandes que la longitud $Y_e + Y_c$ que en este método se define.
 
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.5\linewidth]{menton-sellion-length.png}
-    \caption{Medición de \textit{menton-sellion length} en \cite{ref16}.}
+    \caption{Medición de \textit{menton-sellion length} en \cite{zhuang2005_anthropometric}.}
     \label{fig:menton-sellion length}
 \end{figure}
 
-En el caso de la \textit{nose protrusion}, como se ve en la Figura \ref{fig:nose_protrusion}, se mide la distancia desde el punto pronasal hasta el subnasal. Dado que lo esperado es que el mentón se encuentre alineado verticalmente con el punto subnasal (\cite{ref18}), podemos decir que la medida de \textit{nose protrusion} corresponde a la definición de $Z_n$. Por tanto, podemos utilizar medidas promedio de \textit{nose protrusion} y \textit{menton-sellion length} para estimar un coeficiente $Z_{pitch}$ adecuado que represente a la relación promedio (en este caso, asociado a la población estadounidense de hace más de 20 años) entre \textit{nose protrusion} y la distancia entre ojos y mentón. 
+En el caso de la \textit{nose protrusion}, como se ve en la Figura \ref{fig:nose_protrusion}, se mide la distancia desde el punto pronasal hasta el subnasal. Dado que lo esperado es que el mentón se encuentre alineado verticalmente con el punto subnasal \cite{alsina2017_subnasal}, podemos decir que la medida de \textit{nose protrusion} corresponde a la definición de $Z_n$. Por tanto, podemos utilizar medidas promedio de \textit{nose protrusion} y \textit{menton-sellion length} para estimar un coeficiente $Z_{pitch}$ adecuado que represente a la relación promedio (en este caso, asociado a la población estadounidense de hace más de 20 años) entre \textit{nose protrusion} y la distancia entre ojos y mentón. 
 
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.7\linewidth]{nose_protrusion.png}
-    \caption{Medición de \textit{nose protrusion} en \cite{ref16}.}
+    \caption{Medición de \textit{nose protrusion} en \cite{zhuang2005_anthropometric}.}
     \label{fig:nose_protrusion}
 \end{figure}
 
-En \cite{ref16} se encontraron valores medios de \textit{nose protrusion} de $2.11\text{ cm}$ en hombres y $1.98\text{ cm}$ en mujeres. Al restar el desfase de $0.62\text{ cm}$ a la \textit{menton-sellion length} se obtiene una altura efectiva $Y_e + Y_c$ de $11.65\text{ cm}$ en hombres y $10.72\text{ cm}$ en mujeres. Sustituyendo en el coeficiente del segundo término de la ecuación \ref{eq:rho_phi}:
+En \cite{zhuang2005_anthropometric} se encontraron valores medios de \textit{nose protrusion} de $2.11\text{ cm}$ en hombres y $1.98\text{ cm}$ en mujeres. Al restar el desfase de $0.62\text{ cm}$ a la \textit{menton-sellion length} se obtiene una altura efectiva $Y_e + Y_c$ de $11.65\text{ cm}$ en hombres y $10.72\text{ cm}$ en mujeres. Sustituyendo en el coeficiente del segundo término de la ecuación \ref{eq:rho_phi}:
 
 \begin{align*}
 K_{\mathrm{pitch},\,\mathrm{hombres}} &= \frac{2.11\text{ cm}}{12.27\text{ cm} - 0.62\text{ cm}} = \frac{2.11\text{ cm}}{11.65\text{ cm}} \approx 0.181  \\
@@ -410,6 +440,7 @@ K_{\mathrm{pitch},\,\mathrm{mujeres}} &= \frac{1.98\text{ cm}}{11.34\text{ cm} -
 \end{align*}
 
 Se puede ver que los promedios no distan mucho uno del otro. En nuestro caso se utilizó una constante $K_{\mathrm{pitch}} = 0.18$ , suficiente para la precisión que se requiere en esta aplicación. 
+
 
 }
 
@@ -426,8 +457,6 @@ Se puede ver que los promedios no distan mucho uno del otro. En nuestro caso se 
 %\section*{Proof of the Second Zonklar Equation}
 %Appendix two text goes here.}
 
-\newpage
-
 % \section{References Section}
 % You can use a bibliography generated by BibTeX as a .bbl file.
 %  BibTeX documentation can be easily obtained at:
@@ -439,75 +468,72 @@ Se puede ver que los promedios no distan mucho uno del otro. En nuestro caso se 
 %\bibliography{IEEEabrv,../bib/paper}
 %
 
-\begin{thebibliography}{1}
+\begin{thebibliography}{00}
 \bibliographystyle{IEEEtran}
 
-\bibitem{ref1}
+\bibitem{oms_road_traffic}
 {\it{OMS}}. Road traffic injures [Online]. Available: https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries
 
-\bibitem{ref2}
+\bibitem{shaik2023_drowsiness_review}
 E. M. Shaik, "A systematic review on detection and prediction of driver drowsiness", {\it{Transportation Research Interdisciplinary Perspectives}}, vol.21, pp.100846, 2023.
 
-\bibitem{ref3}
+\bibitem{hassan2026_dms_survey}
 O. F. Hassan, A. F. Ibrahim, M. A. Makhlouf, B. Hafiz y A. Gomma, "Intelligent driver monitoring systems: A survey of drowsiness detection technologies for road safety,"  {\it{Artificial Intelligence Review}}, vol. 59, no. 6, pp. 137, 2026.
 
-\bibitem{ref4}
+\bibitem{minhas2024_visual_eeg}
 R. Minhas, N. Y. Peker, M. A. Hakkoz, S. Arbatli, Y. Celik, C. E. Erdem y P. Yuksel, "Association of Visual-Based Signals with Electroencephalography Patterns in Enhancing the Drowsiness Detection in Drivers with Obstructive Sleep Apnea," {\it{Sensors}}, vol. 24, no.8, pp. 2625, 2024.
 
-\bibitem{ref5}
+\bibitem{wierwille1994_perclos}
 W. W. Wierwillle, L. A. Ellsworth, S. S. Wreggit, K. J. Fairbanks y C. L. Kirn,{\it{Research on vehicle-based driver status/performance monitoring: Development, validation, and refinement of algorithms for detection of driver drowsiness}}, 1994.
 
-\bibitem{ref6}
+\bibitem{schleicher2008_blinks}
 R. Schleicher, N. Galley, S. Briest y L. Galley, "Blinks and saccades as indicators of fatigue in sleepiness warnings: Looking tired?," {\it{Ergonomics}}, vol. 51, no.7, pp.982-1010, 2008.
 
-\bibitem{ref7}
+\bibitem{deng2019_facial_features}
 W. Deng y R. Wu, "Real-time driver-drowsiness detection system using facial feautres," {\it{IEEE Access}}, vol. 7, pp.118727-118738, 2019.
 
-\bibitem{ref8}
-Y. Albadawi, A. Alredhaei y M. Takruri, "Real-time learning-based driver drowsiness detection using visual features," {\it{Journal of Imaging}}, vol. 9, no. 5, pp. 91, 2023.
+\bibitem{albadawi2023_visual_drowsiness}
+Y. Albadawi, A. AlRedhaei, y M. Takruri, "Real-Time Machine Learning-Based driver drowsiness detection using visual features", {\it{Journal Of Imaging}}, vol. 9, n.o 5, p. 91, abr. 2023, doi: 10.3390/jimaging9050091.
 
-\bibitem{ref9}
+\bibitem{choi2014_head_pose}
 I. H. Choi y Y. G. Kim, "Head pose and gaze direction tracking for detecting a drowsy driver," {\it{International Conference On Big Data and Smart Computing}}, pp. 241-244, 2014. 
 
-\bibitem{ref10}
+\bibitem{majdi_drivenet_distraction}
 M. S. Majdi, R. Sundaresh, J. T. Gill y J. J. Rodriguez, "Drive-net: Convolutional network for driver distraction detection," {\it{IEEE Southwest Symposium on Image Analysis and Interpretation}} 
 
-\bibitem{ref11}
+\bibitem{tang2024_cnn_transformer}
 X. Tang, Y. Chen, Y. Ma, W. Yang, H. Zhou y J. Huang, "A lightweight model combining convolutional neural network and transformerfor driver distraction recognition," {\it{Engineering Applications of Artificial Intelligence}}, vol. 132, pp.107910, 2024.
 
-\bibitem{ref12}
+\bibitem{nhtsa2012_distraction_guidelines}
 N. H. T. S. A., {\it{Visual-Manual NHTSA Driver Distraction Guidelines}}, U.S. 
 Department of Transportation, 2012.
 
-\bibitem{ref13}
-A. H. Al-sudani, B. M. Mahmmod, F. A. Sabir, S. H. Abdulhussain, M. Alsabah y W. N. Flayyih, "Multithreading-based algorithm for high-performance tchebichef polyomials with higher orders. {\it{Algorithms}}, vol. 17, no. 9, pp. 381, 2024.
-
-\bibitem{ref14}
-S. Bogucki y K. Burda, "Comparison of C++ and python performance based on selected algorithms," {\it{Journal of Computer Sciences Institute}}, vol. 40, pp. 201-205, 2026.
-
-\bibitem{ref15}
-V. Oliinyk, "Vista Lateral De La Cara Vectores, Iconos, Gráficos y Fondos para Descargar Gratis", Vecteezy. https://es.vecteezy.com/vectores-gratis/vista-lateral-de-la-cara
-
-\bibitem{ref16}
-Z. Zhuang y B. Bradtmiller, "Head-and-Face Anthropometric Survey of U.S. Respirator Users", {\it{Journal Of Occupational And Environmental Hygiene}}, vol. 2, n.o 11, pp. 567-576, oct. 2005, doi: 10.1080/15459620500324727.
-
-\bibitem{ref17}
-C.C. Gordon, T. Churchill, C.E. Clauser, B. Bradtmiller, y J.T. Mcconville, "Anthropometric survey of US army personnel: methods and summary statistics 1988" {\it{Language}}, 1989.
-
-\bibitem{ref18}
-M. B. Alsina, M. R. Gugnali, V. P. Cazzola, y A. P. Marchioni, Importancia de la evaluación de la vertical subnasal en pacientes rehabilitados con prótesis completa en la asignatura Prótesis B. 2017. [En línea]. Disponible en: http://sedici.unlp.edu.ar/handle/10915/64043
-
-\bibitem{ref19}
-Y. Albadawi, A. AlRedhaei, y M. Takruri, "Real-Time Machine Learning-Based driver drowsiness detection using visual features", {\it{Journal Of Imaging}}, vol. 9, n.o 5, p. 91, abr. 2023, doi: 10.3390/jimaging9050091.
-
-\bibitem{ref20}
+\bibitem{provine1986_yawning}
 R. R. Provine, "Yawning as a Stereotyped Action Pattern and Releasing Stimulus", {\it{Ethology}}, vol. 72, n.o 2, pp. 109-122, ene. 1986, doi: 10.1111/j.1439-0310.1986.tb00611.x.
 
-\bibitem{ref21}
+\bibitem{abtahi2020_yawdd}
 S. Abtahi, M. Omidyeganeh, S. Shirmohammadi, y B. Hariri, "YAWDD: Yawning Detection Dataset", {\it{IEEE DataPort}}. 1 de agosto de 2020. doi: 10.21227/e1qm-hb90.
 
-\bibitem{ref22}
+\bibitem{mujtaba2025_yawdd_plus}
 A. Mujtaba, G. Radchenko, M. Masana, y R. Prodan, "YawDD+: Frame-level Annotations for Accurate Yawn Prediction", arXiv, dic. 2025, doi: 10.48550/arxiv.2512.11446.
+
+\bibitem{alsudani2024_multithreading}
+A. H. Al-sudani, B. M. Mahmmod, F. A. Sabir, S. H. Abdulhussain, M. Alsabah y W. N. Flayyih, "Multithreading-based algorithm for high-performance tchebichef polyomials with higher orders. {\it{Algorithms}}, vol. 17, no. 9, pp. 381, 2024.
+
+\bibitem{mounika2022_ear_mar_pose}
+T. V. N. S. R. S. Mounika, P. H. Phanindra, N. V. V. N. S. Charan, Y. K. K. Reddy, y S. Govindu, "Driver Drowsiness Detection Using Eye Aspect Ratio (EAR), Mouth Aspect Ratio (MAR), and Driver Distraction Using Head Pose Estimation", en {\it{Lecture notes in networks and systems}}, 2022, pp. 619-627. doi: 10.1007/978-981-16-5987-4-63.
+
+\bibitem{oliinyk_vista_lateral}
+V. Oliinyk, "Vista Lateral De La Cara Vectores, Iconos, Gráficos y Fondos para Descargar Gratis", Vecteezy. https://es.vecteezy.com/vectores-gratis/vista-lateral-de-la-cara
+
+\bibitem{zhuang2005_anthropometric}
+Z. Zhuang y B. Bradtmiller, "Head-and-Face Anthropometric Survey of U.S. Respirator Users", {\it{Journal Of Occupational And Environmental Hygiene}}, vol. 2, n.o 11, pp. 567-576, oct. 2005, doi: 10.1080/15459620500324727.
+
+\bibitem{gordon1989_army_anthropometric}
+C.C. Gordon, T. Churchill, C.E. Clauser, B. Bradtmiller, y J.T. Mcconville, "Anthropometric survey of US army personnel: methods and summary statistics 1988" {\it{Language}}, 1989.
+
+\bibitem{alsina2017_subnasal}
+M. B. Alsina, M. R. Gugnali, V. P. Cazzola, y A. P. Marchioni, Importancia de la evaluación de la vertical subnasal en pacientes rehabilitados con prótesis completa en la asignatura Prótesis B. 2017. [En línea]. Disponible en: http://sedici.unlp.edu.ar/handle/10915/64043
 
 \end{thebibliography}
 
