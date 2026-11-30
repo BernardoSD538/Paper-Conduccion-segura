@@ -19,27 +19,27 @@
 
 \title{Sistema de detección de somnolencia y distracción al volante}
 
-\author{IEEE Publication Technology,~\IEEEmembership{Staff,~IEEE,}
+\author{José Amaro, Gerardo Pérez, Bernardo Servín, Antonio Martínez}
         % <-this % stops a space
-\thanks{This paper was produced by the IEEE Publication Technology Group. They are in Piscataway, NJ.}% <-this % stops a space
-\thanks{Manuscript received April 19, 2021; revised August 16, 2021.}}
+\thanks{}% <-this % stops a space
+\thanks{Manuscrito enviado el 30 de Noviembre, 2026}
 
 % The paper headers
-\markboth{Journal of \LaTeX\ Class Files,~Vol.~14, No.~8, August~2021}%
+\markboth{}%
 {Shell \MakeLowercase{\textit{et al.}}: A Sample Article Using IEEEtran.cls for IEEE Journals}
 
-\IEEEpubid{0000--0000/00\$00.00~\copyright~2021 IEEE}
+\IEEEpubid{}
 % Remember, if you use this you must call \IEEEpubidadjcol in the second
 % column for its text to clear the IEEEpubid mark.
 
 \maketitle
 
 \begin{abstract}
-This document describes the most common article elements and how to use the IEEEtran class with \LaTeX \ to produce files that are suitable for submission to the IEEE.  IEEEtran can produce conference, journal, and technical note (correspondence) papers with a suitable choice of class options. 
+This research proposes to develop an SBC-operated plug-and-play system, capable of detecting driver drowsiness and distraction in real time, with the objective of help reducing the risk of road accidents. Drowsiness is detected by processing facial features estimated by on Dlib's 68-point facial landmarker to compute features such as PERCLOS, blink duration, and head pitch; yawning (for drowsiness) and distraction episodes are detected with CNNs.  
 \end{abstract}
 
 \begin{IEEEkeywords}
-Article submission, IEEE, IEEEtran, journal, \LaTeX, paper, template, typesetting.
+Drowsiness, distraction, road safety
 \end{IEEEkeywords}
 
 % Aquí falta ref para lo de smono y distraccion
@@ -312,6 +312,12 @@ La Tabla \ref{tab:modul} muestra los tiempos de latencia promedio obtenidos en l
 
 \section{Discusión y trabajo futuro}
 Al observar los resultados obtenidos a partir de las pruebas del detector de Dlib con el conjunto de datos de \textit{DMD}, se puede decir que se obtuvieron muy buenos resultados, en especial al momento de hablar acerca de la detección de parpadeos que consideramos relevantes. La única deficiencia que se pudo observar fue que se detectaron una gran cantidad de falsos positivos, pero a partir de las pruebas realizadas, se puede concluir que esto se debe a los fotogramas de error que agregan ciertas etiquetas dentro del conjunto de datos utilizado. A partir de lo mencionado, es claro que el funcionamiento del detector de parpadeos usando Dlib fue adecuado, y por consecuencia, el cálculo del PERCLOS a partir de este es el esperado.
+
+Es posible evaluar detección de episodios de bostezo con YawDD, pero es importante conocer 1) qué tan cortos se llegan a anotar en YawDD+, y 2) qué episodios pudieran no ser representativos de bostezos reales (en ocasiones parece que se les pidió a los participantes bostezar, pero en pleno bostezo sonreían / se reían), a fin de que los episodios considerados concuerden con el tipo de episodios que se buscan detectar. 
+
+En cuanto al rendimiento de la CNN de detección de bostezo, parece ser que es cuando la cámara está directamente en frente de la persona que la CNN clasifica con probabilidades arriba de nuestro umbral de 80\%, pero cuando se posiciona la cámara un poco más arriba y hacia un lado (cerca del espejo retrovisor), empiezan a haber más falsos negativos porque las probabilidades no cruzan ese umbral. Considerando que esta orientación problemática es la \textit{más presente} en YawDD, se sugiere realizar aumento de datos antes del entrenamiento para robustecer la red neuronal.
+
+Estimar el cabeceo, en lugar de la pose completa de la cabeza, nos permitió tener más espacio libre para otras tareas del sistema, y facilitó la posibilidad de hacer calibración sin intervención manual del usuario. Otra ventaja del método es que es posible utilizar diferentes predictores de características faciales mientras estimen las usadas en el método. Los resultados muestran que es competitivo con otras investigaciones publicadas. Asimismo, muestran uno de los beneficios del desarrollo agéntico: no solamente reducir el tiempo de desarrollo, sino también poder integrar conceptos actuales en la literatura para proponer soluciones, y que éstas se puedan inspeccionar, evaluar, y mejorar en el futuro. % Trabajo futuro puede involucrar considerar la distacia horizontal entre los puntos c y e, y hacer un desarrollo trigonométrico más preciso con ayuda de más datos antropométricos, y evaluar la mejora en exactitud resultante. 
 
 La detección de distracción con el uso de aprendizaje profundo es posible de realizar con resultados muy capaces, llegando hasta un 98\% de exahustividad en la C-LSTM, el modelo final utilizado. La implementación de C++ como lenguaje muestra resultados impresienantes en un inico, cortando por la mitad el tiempo. Sin embargo, observando los resultados del sistema modular, el tiempo de la tarea de distracción se mantiene alto. No se llega a una conclusión de porque, por lo que se porpone como trabajo futuro la investigación de este aspecto del algoritmo. 
 
