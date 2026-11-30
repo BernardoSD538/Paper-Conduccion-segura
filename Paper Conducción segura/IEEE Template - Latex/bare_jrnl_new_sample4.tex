@@ -195,15 +195,16 @@ Tras resultados iniciales, se implemento un traslado de lenguaje de Python a C++
 \subsection{Implementación en tiempo real}
 Uno de los objetivos de esta investigación es lograr un funcionamiento {\it{Plug-and-play}} en el sistema, por lo que es necesario añadir ciertos elementos para que la RaspberryPi 5B funcione en su totalidad. 
 
-Para capturar video, se utilizó una cámara web de calidad HD de 1980x1080 pixeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas. Se buscó que esta fuera un modelo pequeño y que tuviera solamente conexión USB para un uso sencillo en la Raspberry Pi. 
+Para capturar video, se utilizó una cámara web de calidad HD de 1980x1080 pixeles y la capacidad de capturar video en hasta 30 FPS (Frames Per Second). En cuanto al audio, se agregó una bocina para reproducir los audios de calibración y alertas.
 
-Para poder alimentar correctamente a la RaspberryPi 5B dentro del vehículo, se propone utilizar un adaptador de toma de corriente de 12V capaz de regular corriente y voltaje con un cable PD. Una alimentación estable es necesaria, pues cambios en la corriente o niveles bajos presentan un mal funcionamiento de periféricos y del algoritmo en tiempo real.
+Para poder alimentar correctamente a la RaspberryPi 5B dentro del vehículo, se propone utilizar un adaptador de toma de corriente de 12V capaz de regular corriente y voltaje con un cable PD.
 
 Finalmente, se añade una IMU MPU-6050 para agregar la capacidad de medir aceleración, y con ello determinar si se esta moviendo el carro o no. Con esta medición, se busca implementar la condición de que no se envíen alarmas mientras el carro este detenido, evitando así falsos positivos. 
 
 Se añadió la capacidad de enviar mensajes de notificación a algún contacto celular a través de la plataforma Telegram. Se utiliza un bot que al usar un API es capaz de enviar mensajes a un destinario, una vez teniendo su ID. 
 
 El sistema de alarma fue diseñado de manera especial con un coordinador de alertas que da prioridad a las alertas de somnolencia sobre las de distracción. La alarma de somnolencia fue diseñada con sonidos con aumento en decibeles a lo largo del tiempo para llamar la atención del conductor más fácilmente.
+
 Respecto al funcionamiento del algoritmo, al combinar todas las tareas mencionadas, se siguió una estructura modular. 
 
 Tras pruebas iniciales, el código se presento muy lento para implementaciones en tiempo real, por lo que se proponen dos mejoras al código. La implementación de {\it{threads}} para un procesamiento más rápido y en paralelo, evitando cuellos de botella por secciones tardades del algoritmo \cite{ref13}. Adicionalmente, se traslado la versión modular del algoritmo al lenguaje C++ con el objetivo de tener una versión final compilada y más veloz que lo que se podría obtener en Python. 
